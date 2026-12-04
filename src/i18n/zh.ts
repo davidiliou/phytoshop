@@ -25,6 +25,12 @@ export const zh: Messages = {
     missingBody: '目录里没有这个商品。',
     payStripe: (name) => `在 Stripe 支付「${name}」（测试模式）`,
   },
+  reviews: {
+    title: '评价',
+    summary: (score, count) => `${score} · ${count} 条评价`,
+    stars: (rating) => `${rating}/5 星`,
+    disclaimer: '演示用虚构评价',
+  },
   copy: {
     phytopowerShort: '蓝色棒棒糖。力量的味道：帮你恢复精力。',
     phytopowerLong:

@@ -70,6 +70,8 @@ Ouvrez `src/data/products.ts`. Le tableau `products` contient Phytopower, Phytob
 - `id` : identifiant stable, sans espace (`phytopower`, `phytoboomer`, `phytovite`, `phytofresh`). L’adresse de la fiche est `/produit/` + cet id.
 - `promo` : `null` désactive l’offre. Phytopower : `buy: 4`, `free: 1`. Phytoboomer : `percentOff: 20` et `giftName` (un cadeau par robot). Phytovite : `percentOff: 20`, sans cadeau (99,99 € → 79,99 €). Phytofresh : `buy: 2`, `free: 1` (3 = 17,98 €, 6 = 35,96 €).
 
+Les avis sont dans `src/data/reviews.ts` (prénom, note, date, texte en quatre langues). Ce sont des avis fictifs : la fiche l’indique.
+
 ## Langues
 
 Le sélecteur **FR / EN / ES / 中文** est dans la navigation. Le français est la langue de départ. Le choix est enregistré dans le navigateur.

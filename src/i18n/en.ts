@@ -28,6 +28,12 @@ export const en: Messages = {
     missingBody: 'This product is not in the catalogue.',
     payStripe: (name) => `Pay for “${name}” on Stripe (test mode)`,
   },
+  reviews: {
+    title: 'Reviews',
+    summary: (score, count) => `${score} · ${count} review${count > 1 ? 's' : ''}`,
+    stars: (rating) => `${rating} out of 5`,
+    disclaimer: 'Fictional demo reviews',
+  },
   copy: {
     phytopowerShort: 'Blue lollipop. The taste of strength: it helps you get your energy back.',
     phytopowerLong:

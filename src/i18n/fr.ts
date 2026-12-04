@@ -28,6 +28,12 @@ export const fr: Messages = {
     missingBody: 'Cette fiche n’existe pas dans le catalogue.',
     payStripe: (name) => `Payer « ${name} » sur Stripe (mode test)`,
   },
+  reviews: {
+    title: 'Avis',
+    summary: (score, count) => `${score} · ${count} avis`,
+    stars: (rating) => `${rating} sur 5`,
+    disclaimer: 'Avis fictifs de démonstration',
+  },
   copy: {
     phytopowerShort: 'Sucette bleue. Le goût de la force : permet de reprendre de l’énergie.',
     phytopowerLong:

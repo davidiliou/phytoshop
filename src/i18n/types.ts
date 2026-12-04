@@ -24,6 +24,12 @@ export interface Messages {
     missingBody: string;
     payStripe: (name: string) => string;
   };
+  reviews: {
+    title: string;
+    summary: (score: string, count: number) => string;
+    stars: (rating: number) => string;
+    disclaimer: string;
+  };
   copy: {
     phytopowerShort: string;
     phytopowerLong: string;

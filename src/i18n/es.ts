@@ -28,6 +28,12 @@ export const es: Messages = {
     missingBody: 'Esta ficha no está en el catálogo.',
     payStripe: (name) => `Pagar «${name}» en Stripe (modo prueba)`,
   },
+  reviews: {
+    title: 'Opiniones',
+    summary: (score, count) => `${score} · ${count} ${count > 1 ? 'opiniones' : 'opinión'}`,
+    stars: (rating) => `${rating} de 5`,
+    disclaimer: 'Opiniones ficticias de demostración',
+  },
   copy: {
     phytopowerShort: 'Piruleta azul. El sabor de la fuerza: ayuda a recuperar la energía.',
     phytopowerLong:

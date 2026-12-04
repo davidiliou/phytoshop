@@ -8,9 +8,10 @@ import {
   saleUnitCents,
 } from './cart';
 import { isConfiguredStripeLink, planCheckout } from './checkout';
-import { escapeHtml, formatPrice } from './format';
+import { averageRating, reviewsFor } from './data/reviews';
+import { escapeHtml, formatDate, formatPrice, formatScore } from './format';
 import { codeDiscountCents, promoCodes, type PromoCode } from './promo-codes';
-import { messages } from './i18n';
+import { getLocale, messages } from './i18n';
 import { productPath } from './router';
 import type { CartLine, CheckoutDraft, Order, Product, Route } from './types';
 
@@ -202,6 +203,45 @@ function promoBanner(product: Product): string {
   return `<p class="bf-banner">${escapeHtml(text.promo.badge)} <span>${escapeHtml(deal)}</span></p>`;
 }
 
+function starGlyphs(filled: number): string {
+  const count = Math.max(0, Math.min(5, Math.round(filled)));
+  return `${'★'.repeat(count)}${'☆'.repeat(5 - count)}`;
+}
+
+function ratingSummary(productId: string): string {
+  const list = reviewsFor(productId);
+  const average = averageRating(productId);
+  if (list.length === 0 || average === null) return '';
+  const text = messages().reviews;
+  return `<p class="rating"><span class="stars" role="img" aria-label="${escapeHtml(text.stars(Math.round(average)))}">${starGlyphs(average)}</span> <span>${escapeHtml(text.summary(formatScore(average), list.length))}</span></p>`;
+}
+
+function reviewsBlock(productId: string): string {
+  const list = reviewsFor(productId);
+  if (list.length === 0) return '';
+  const text = messages();
+  const locale = getLocale();
+  const items = [...list]
+    .sort((a, b) => (a.date < b.date ? 1 : -1))
+    .map((review) => {
+      return `<li class="review">
+        <div class="review-meta">
+          <strong>${escapeHtml(review.author)}</strong>
+          <span class="stars" role="img" aria-label="${escapeHtml(text.reviews.stars(review.rating))}">${starGlyphs(review.rating)}</span>
+          <time datetime="${escapeHtml(review.date)}">${escapeHtml(formatDate(review.date))}</time>
+        </div>
+        <p>${escapeHtml(review.text[locale])}</p>
+      </li>`;
+    })
+    .join('');
+  return `<section class="reviews">
+    <h2>${escapeHtml(text.reviews.title)}</h2>
+    ${ratingSummary(productId)}
+    <ul class="review-list">${items}</ul>
+    <p class="reviews-note">${escapeHtml(text.reviews.disclaimer)}</p>
+  </section>`;
+}
+
 function priceHtml(product: Product, large = false): string {
   const klass = large ? 'price price-lg' : 'price';
   const percent = activePercent(product.promo);
@@ -221,6 +261,7 @@ function homePage(catalog: Product[]): string {
         <div class="card-body">
           <h3><a href="${productPath(product.id)}" data-nav>${escapeHtml(product.name)}</a></h3>
           <p>${escapeHtml(productShort(product))}</p>
+          ${ratingSummary(product.id)}
           ${priceHtml(product)}
           ${promoBanner(product)}
           <div class="card-actions">
@@ -284,6 +325,7 @@ function productPage(product: Product): string {
         ${stripe}
       </form>
     </div>
+    ${reviewsBlock(product.id)}
   </article>`;
 }
 
