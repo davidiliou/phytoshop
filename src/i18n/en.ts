@@ -37,13 +37,13 @@ export const en: Messages = {
       'Phytoboomer looks human, smiles wide, and never feels like complaining. It vacuums, does the shopping, and tidies the kitchen instead of older people. Its slogan: “A robot at work, grandparents at rest!” Grandparents keep the sofa, the tea, and the stories. Phytoboomer handles the rest.',
     phytoviteShort: 'Phytovite runs faster than its shadow',
     phytoviteLong:
-      'Phytovite are light blue and white running shoes, with the PhytoShop logo on the side and white wings on the heels. Their slogan: “Phytovite runs faster than its shadow.” Lace them up, push off, and the ground cannot keep up.',
+      'Phytovite are light white and blue sneakers, with a neon yellow lightning bolt on the side and large blue and white wings. Their slogan: “Phytovite runs faster than its shadow.” Lace them up, push off, and the ground cannot keep up.',
     altPhytopower:
       'Blue Phytopower lollipop in its wrapper, in front of a mountain lake and a waterfall',
     altPhytoboomer:
       'Phytoboomer poster: a white and blue humanoid robot helping an elderly woman, with scenes of walking, cooking, and bathroom help',
     altPhytovite:
-      'Pair of blue and white Phytovite running shoes with the PhytoShop logo on the side and white wings on the heels',
+      'Pair of white and blue Phytovite sneakers with a neon yellow lightning bolt on the side and large blue and white wings, on a light gray background',
   },
   promo: {
     badge: 'BLACK FRIDAY',

@@ -73,9 +73,10 @@ function image(product: Product, sizes: string, priority = false): string {
   const loading = priority ? 'eager' : 'lazy';
   const fetchPriority = priority ? ' fetchpriority="high"' : '';
   const poster = product.id === 'phytoboomer';
-  if (product.id === 'phytopower' || product.id === 'phytovite' || poster) {
-    const klass = poster ? 'photo photo-poster' : 'photo';
-    const height = poster ? 682 : 1024;
+  const shoes = product.id === 'phytovite';
+  if (product.id === 'phytopower' || shoes || poster) {
+    const klass = poster ? 'photo photo-poster' : shoes ? 'photo photo-shoes' : 'photo';
+    const height = poster ? 682 : shoes ? 775 : 1024;
     return `<picture>
       <source type="image/webp" srcset="/images/${product.id}-320.webp 320w, /images/${product.id}-640.webp 640w, /images/${product.id}-1024.webp 1024w" sizes="${sizes}" />
       <img class="${klass}" src="${escapeHtml(product.image)}" alt="${alt}" width="1024" height="${height}" decoding="async" loading="${loading}"${fetchPriority} />

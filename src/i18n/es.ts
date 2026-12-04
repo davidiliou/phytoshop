@@ -37,13 +37,13 @@ export const es: Messages = {
       'Phytoboomer tiene pinta humana, una sonrisa ancha y ninguna gana de quejarse. Pasa la aspiradora, hace la compra y ordena la cocina en lugar de las personas mayores. Su lema: «¡Un robot a trabajar, los abuelos a descansar!». Los abuelos se quedan el sofá, el té y las historias. Phytoboomer se ocupa del resto.',
     phytoviteShort: 'Phytovite corre más rápido que su sombra',
     phytoviteLong:
-      'Las Phytovite son unas zapatillas ligeras, azules y blancas, con el logo PhytoShop en el lateral y alas blancas en el talón. Su lema: «Phytovite corre más rápido que su sombra». Se atan, se empuja, y el suelo ya no da abasto.',
+      'Las Phytovite son unas zapatillas ligeras, blancas y azules, con un rayo amarillo flúor en el lateral y grandes alas azules y blancas. Su lema: «Phytovite corre más rápido que su sombra». Se atan, se empuja, y el suelo ya no da abasto.',
     altPhytopower:
       'Piruleta azul Phytopower en su envoltorio, ante un lago de montaña y una cascada',
     altPhytoboomer:
       'Cartel de Phytoboomer: robot humanoide blanco y azul que ayuda a una señora mayor, con escenas de paseo, comida y aseo',
     altPhytovite:
-      'Par de zapatillas Phytovite azules y blancas, con el logo PhytoShop en el lateral y alas blancas en el talón',
+      'Par de zapatillas Phytovite blancas y azules, con un rayo amarillo flúor en el lateral y grandes alas azules y blancas, sobre fondo gris claro',
   },
   promo: {
     badge: 'BLACK FRIDAY',

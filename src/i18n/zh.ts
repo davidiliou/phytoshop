@@ -34,11 +34,11 @@ export const zh: Messages = {
       'Phytoboomer 看起来像人，笑容很大，从来不会抱怨。它替老年人吸尘、买菜、收拾厨房。口号是「机器人干活，爷爷奶奶休息！」。爷爷奶奶留着沙发、茶和故事。其余的事交给 Phytoboomer。',
     phytoviteShort: 'Phytovite 跑得比影子还快',
     phytoviteLong:
-      'Phytovite 是一双轻便的蓝白跑鞋，鞋侧印着 PhytoShop 标志，鞋跟带着白色翅膀。口号是「Phytovite 跑得比影子还快」。系上鞋带，一蹬，地面就追不上了。',
+      'Phytovite 是一双轻便的白蓝跑鞋，鞋侧有荧光黄闪电，带着蓝白大翅膀。口号是「Phytovite 跑得比影子还快」。系上鞋带，一蹬，地面就追不上了。',
     altPhytopower: '包装好的蓝色 Phytopower 棒棒糖，背景是山间湖泊和瀑布',
     altPhytoboomer:
       'Phytoboomer 海报：白蓝相间的人形机器人帮助一位老奶奶，画面包括行走、做饭和如厕协助',
-    altPhytovite: '蓝白相间的 Phytovite 跑鞋，鞋侧有 PhytoShop 标志，鞋跟带着白色翅膀',
+    altPhytovite: '白蓝相间的 Phytovite 跑鞋，鞋侧有荧光黄闪电，带着蓝白大翅膀，浅灰背景',
   },
   promo: {
     badge: '黑色星期五',

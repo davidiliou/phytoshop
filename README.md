@@ -1,6 +1,6 @@
 # PhytoShop
 
-Petite boutique en ligne, trois produits. **Phytopower**, une sucette bleue à 0,20 €, slogan « Le goût de la force ». **Phytoboomer**, un robot humanoïde à 499,99 €, slogan « Un robot au boulot, des grands-parents au repos ! ». **Phytovite**, des chaussures de sport bleues et blanches à 99,99 €, avec des ailes au talon, slogan « Phytovite va plus vite que l’ombre ».
+Petite boutique en ligne, trois produits. **Phytopower**, une sucette bleue à 0,20 €, slogan « Le goût de la force ». **Phytoboomer**, un robot humanoïde à 499,99 €, slogan « Un robot au boulot, des grands-parents au repos ! ». **Phytovite**, des baskets blanches et bleues à 99,99 €, éclair jaune fluo et grandes ailes bleues et blanches, slogan « Phytovite va plus vite que l’ombre ».
 
 Le dépôt GitHub et le service Render s’appellent `phytoshop`. Le nom affiché de la boutique est PhytoShop.
 
@@ -66,7 +66,7 @@ Ouvrez `src/data/products.ts`. Le tableau `products` contient Phytopower, Phytob
 
 - `name`, `shortDescription`, `description` : textes affichés.
 - `priceCents` : prix en **centimes**. `20` = 0,20 €. `49999` = 499,99 €. On évite les nombres à virgule : 499,99 + 3 × 0,20 doit faire 500,59 €, pas un centime à côté.
-- `image` : chemin sous `public/`. Exemple : mettez `photo.jpg` dans `public/images/`, puis `image: '/images/photo.jpg'`. Phytopower, Phytoboomer et Phytovite sont servis en WebP (320, 640 et 1024 px) ; le PNG du même nom est le repli.
+- `image` : chemin sous `public/`. Exemple : mettez `photo.jpg` dans `public/images/`, puis `image: '/images/photo.jpg'`. Les trois produits sont servis en WebP (320, 640 et 1024 px). Phytopower et Phytoboomer ont un PNG de repli, Phytovite un JPG. La photo des Phytovite est affichée en entier (`object-fit: contain`) pour garder les ailes.
 - `id` : identifiant stable, sans espace (`phytopower`, `phytoboomer`, `phytovite`). L’adresse de la fiche est `/produit/` + cet id.
 - `promo` : `null` désactive l’offre. Phytopower : `buy: 4`, `free: 1`. Phytoboomer : `percentOff: 20` et `giftName` (un cadeau par robot). Phytovite : `null`.
 

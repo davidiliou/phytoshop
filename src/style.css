@@ -506,6 +506,12 @@ picture {
   object-position: center;
   background: #f4f8fc;
 }
+.photo-shoes {
+  aspect-ratio: 1024 / 775;
+  object-fit: contain;
+  object-position: center;
+  background: #ececec;
+}
 .detail picture {
   border-radius: 18px;
   overflow: hidden;
