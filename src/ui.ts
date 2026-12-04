@@ -101,12 +101,10 @@ function layout(options: {
   return `<a class="skip" href="#contenu">${escapeHtml(text.nav.skip)}</a>
 <header class="site-header">
   <a class="brand" href="/" data-nav>
-    <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
-      <circle cx="16" cy="12" r="8" fill="currentColor"/>
-      <circle cx="13.5" cy="10" r="2" fill="#ffffff"/>
-      <rect x="14.6" y="18" width="2.8" height="10" rx="1.4" fill="currentColor"/>
-    </svg>
-    <span>PhytoShop</span>
+    <picture>
+      <source type="image/webp" srcset="/images/logo-phytoshop.webp" />
+      <img class="brand-logo" src="/images/logo-phytoshop.png" alt="PhytoShop" width="1301" height="326" />
+    </picture>
   </a>
   <nav class="nav" aria-label="${escapeHtml(text.nav.language)}">
     <a href="/" data-nav${home}>${escapeHtml(text.nav.home)}</a>
