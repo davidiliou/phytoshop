@@ -10,7 +10,8 @@ import {
 } from './cart';
 import { isConfiguredStripeLink, planCheckout } from './checkout';
 import { averageRating, reviewsFor } from './data/reviews';
-import { escapeHtml, formatDate, formatPrice, formatScore } from './format';
+import { escapeHtml, formatDate, formatPlainAmount, formatPrice, formatScore } from './format';
+import { filterByPaidPrice, priceCeilingCents } from './price-filter';
 import { codeDiscountCents, promoCodes, type PromoCode } from './promo-codes';
 import { getLocale, messages } from './i18n';
 import { productPath } from './router';
@@ -294,8 +295,41 @@ function productCard(product: Product): string {
       </article>`;
 }
 
-function homePage(catalog: Product[]): string {
-  const cards = catalog.map((product) => productCard(product)).join('');
+export function catalogResultsHtml(catalog: Product[], minCents: number, maxCents: number): string {
+  if (catalog.length === 0) return `<p>${escapeHtml(messages().catalog.empty)}</p>`;
+  const matched = filterByPaidPrice(catalog, minCents, maxCents);
+  if (matched.length === 0) {
+    return `<p class="filter-empty">${escapeHtml(messages().filter.empty)}</p>`;
+  }
+  return `<div class="grid">${matched.map((product) => productCard(product)).join('')}</div>`;
+}
+
+function homePage(catalog: Product[], minCents: number, maxCents: number, filtersOpen: boolean): string {
+  const ceiling = priceCeilingCents(catalog);
+  const matchedCount = filterByPaidPrice(catalog, minCents, maxCents).length;
+  const text = messages().filter;
+  const minPercent = ceiling === 0 ? 0 : (minCents / ceiling) * 100;
+  const maxPercent = ceiling === 0 ? 100 : (maxCents / ceiling) * 100;
+  const open = filtersOpen ? ' open' : '';
+  const filters = `<aside class="filters">
+      <details class="filter-panel"${open}>
+        <summary>${escapeHtml(text.title)}</summary>
+        <div class="range-dual" style="--min:${minPercent}%;--max:${maxPercent}%">
+          <input type="range" data-price="min" min="0" max="${ceiling}" step="1" value="${minCents}" aria-label="${escapeHtml(text.min)}" />
+          <input type="range" data-price="max" min="0" max="${ceiling}" step="1" value="${maxCents}" aria-label="${escapeHtml(text.max)}" />
+        </div>
+        <div class="price-fields">
+          <label>${escapeHtml(text.min)}
+            <input data-price-field="min" inputmode="decimal" autocomplete="off" value="${escapeHtml(formatPlainAmount(minCents))}" />
+          </label>
+          <label>${escapeHtml(text.max)}
+            <input data-price-field="max" inputmode="decimal" autocomplete="off" value="${escapeHtml(formatPlainAmount(maxCents))}" />
+          </label>
+        </div>
+        <p id="filter-count" class="filter-count" aria-live="polite">${escapeHtml(text.found(matchedCount))}</p>
+        <button type="button" class="button button-ghost" data-action="reset-price">${escapeHtml(text.reset)}</button>
+      </details>
+    </aside>`;
 
   const featured = catalog[0];
   const shoes = catalog.find((product) => product.id === 'phytovite');
@@ -303,8 +337,6 @@ function homePage(catalog: Product[]): string {
   const heroVisual = featured
     ? `<div class="hero-panel media">${image(featured, '(min-width: 760px) 420px, 92vw', true)}${promoRibbon(featured)}</div>`
     : '';
-  const gridClass = catalog.length === 1 ? 'grid grid-single' : 'grid';
-
   return `<section class="hero">
     <div>
       ${featured ? promoBanner(featured) : ''}
@@ -324,7 +356,10 @@ function homePage(catalog: Product[]): string {
   </section>
   <section id="catalogue" class="catalog">
     <h2>${escapeHtml(messages().catalog.title)}</h2>
-    <div class="${gridClass}">${cards || `<p>${escapeHtml(messages().catalog.empty)}</p>`}</div>
+    <div class="catalog-layout">
+      ${filters}
+      <div id="catalog-results">${catalogResultsHtml(catalog, minCents, maxCents)}</div>
+    </div>
   </section>`;
 }
 
@@ -601,6 +636,9 @@ export function renderPage(options: {
   appliedCode: PromoCode | null;
   codeError: string | null;
   codeDraft: string;
+  priceMinCents: number;
+  priceMaxCents: number;
+  filtersOpen: boolean;
 }): string {
   const route = options.route;
   const lines = displayLines(options.cart, options.catalog);
@@ -612,7 +650,9 @@ export function renderPage(options: {
   const summary = { code: options.appliedCode, discountCents, totalCents: total };
   let content = notFoundPage();
 
-  if (route.name === 'home') content = homePage(options.catalog);
+  if (route.name === 'home') {
+    content = homePage(options.catalog, options.priceMinCents, options.priceMaxCents, options.filtersOpen);
+  }
   if (route.name === 'product') {
     const product = options.catalog.find((item) => item.id === route.id);
     content = product

@@ -11,7 +11,7 @@ import {
 } from './cart';
 import { createOrderId, validateCustomer } from './checkout';
 import { parseRoute } from './router';
-import { formatPrice } from './format';
+import { formatPlainAmount, formatPrice } from './format';
 import { isLocale, messages, setLocale } from './i18n';
 import {
   loadCart,
@@ -23,9 +23,10 @@ import {
   saveOrder,
   savePromoCode,
 } from './storage';
+import { eurosToCents, priceCeilingCents } from './price-filter';
 import { findPromoCode, promoCodes, totalAfterCode } from './promo-codes';
 import { mountSeason } from './season';
-import { formatGiftLine, pageTitle, renderPage } from './ui';
+import { catalogResultsHtml, formatGiftLine, pageTitle, renderPage } from './ui';
 import type { CartLine, CheckoutDraft, Order } from './types';
 
 const root = document.querySelector<HTMLElement>('#app');
@@ -43,6 +44,9 @@ let draft: CheckoutDraft = { name: '', email: '', errors: {} };
 let appliedCode = loadPromoCode(promoCodes);
 let codeError: string | null = null;
 let codeDraft = '';
+let priceMinCents = 0;
+let priceMaxCents = priceCeilingCents(products);
+let filtersOpen = true;
 
 function draw(scrollToTop: boolean): void {
   const route = parseRoute(window.location.pathname);
@@ -57,6 +61,9 @@ function draw(scrollToTop: boolean): void {
     appliedCode,
     codeError,
     codeDraft,
+    priceMinCents,
+    priceMaxCents,
+    filtersOpen,
   });
   flash = null;
   if (scrollToTop) window.scrollTo(0, 0);
@@ -71,9 +78,61 @@ function rememberCart(): void {
   saveCart(cart);
 }
 
+function refreshCatalogResults(): void {
+  const slot = document.querySelector('#catalog-results');
+  const count = document.querySelector('#filter-count');
+  if (!slot) {
+    draw(false);
+    return;
+  }
+  slot.innerHTML = catalogResultsHtml(products, priceMinCents, priceMaxCents);
+  if (count) {
+    count.textContent = messages().filter.found(
+      slot.querySelectorAll('.card').length,
+    );
+  }
+  const ceiling = priceCeilingCents(products);
+  const dual = document.querySelector<HTMLElement>('.range-dual');
+  if (dual && ceiling > 0) {
+    dual.style.setProperty('--min', `${(priceMinCents / ceiling) * 100}%`);
+    dual.style.setProperty('--max', `${(priceMaxCents / ceiling) * 100}%`);
+  }
+}
+
+function syncPriceControls(except?: HTMLInputElement): void {
+  document.querySelectorAll<HTMLInputElement>('[data-price]').forEach((input) => {
+    if (input === except) return;
+    input.value = String(input.dataset.price === 'min' ? priceMinCents : priceMaxCents);
+  });
+  document.querySelectorAll<HTMLInputElement>('[data-price-field]').forEach((input) => {
+    if (input === except) return;
+    const cents = input.dataset.priceField === 'min' ? priceMinCents : priceMaxCents;
+    input.value = formatPlainAmount(cents);
+  });
+}
+
+document.addEventListener(
+  'toggle',
+  (event) => {
+    const panel = event.target;
+    if (panel instanceof HTMLDetailsElement && panel.classList.contains('filter-panel')) {
+      filtersOpen = panel.open;
+    }
+  },
+  true,
+);
+
 document.addEventListener('click', (event) => {
   const target = event.target;
   if (!(target instanceof Element)) return;
+
+  const summary = target.closest('summary');
+  if (
+    summary?.parentElement?.classList.contains('filter-panel') &&
+    window.matchMedia('(min-width: 761px)').matches
+  ) {
+    event.preventDefault();
+  }
 
   const link = target.closest('a[data-nav]');
   if (link instanceof HTMLAnchorElement) {
@@ -113,6 +172,14 @@ document.addEventListener('click', (event) => {
     return;
   }
 
+  if (action === 'reset-price') {
+    priceMinCents = 0;
+    priceMaxCents = priceCeilingCents(products);
+    syncPriceControls();
+    refreshCatalogResults();
+    return;
+  }
+
   if (action === 'more-reviews') {
     const section = control.closest('.reviews');
     section?.querySelectorAll('.review[hidden]').forEach((item) => item.removeAttribute('hidden'));
@@ -148,6 +215,39 @@ document.addEventListener('click', (event) => {
   }
   rememberCart();
   draw(false);
+});
+
+function applyPriceBound(which: 'min' | 'max', cents: number): void {
+  const ceiling = priceCeilingCents(products);
+  const bounded = Math.min(Math.max(0, cents), ceiling);
+  if (which === 'min') priceMinCents = Math.min(bounded, priceMaxCents);
+  else priceMaxCents = Math.max(bounded, priceMinCents);
+}
+
+document.addEventListener('input', (event) => {
+  const field = event.target;
+  if (!(field instanceof HTMLInputElement)) return;
+  if (field.dataset.price === 'min' || field.dataset.price === 'max') {
+    applyPriceBound(field.dataset.price, Number(field.value));
+    field.value = String(field.dataset.price === 'min' ? priceMinCents : priceMaxCents);
+    syncPriceControls(field);
+    refreshCatalogResults();
+    return;
+  }
+  if (field.dataset.priceField === 'min' || field.dataset.priceField === 'max') {
+    const cents = eurosToCents(field.value);
+    if (cents === null) return;
+    applyPriceBound(field.dataset.priceField, cents);
+    syncPriceControls(field);
+    refreshCatalogResults();
+  }
+});
+
+document.addEventListener('change', (event) => {
+  const field = event.target;
+  if (!(field instanceof HTMLInputElement)) return;
+  if (field.dataset.priceField !== 'min' && field.dataset.priceField !== 'max') return;
+  syncPriceControls();
 });
 
 document.addEventListener('submit', (event) => {

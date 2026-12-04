@@ -4,6 +4,13 @@ export function formatPrice(cents: number, locale = localeTag()): string {
   return new Intl.NumberFormat(locale, { style: 'currency', currency: 'EUR' }).format(cents / 100);
 }
 
+export function formatPlainAmount(cents: number, locale = localeTag()): string {
+  return new Intl.NumberFormat(locale, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(cents / 100);
+}
+
 export function formatScore(value: number, locale = localeTag()): string {
   return new Intl.NumberFormat(locale, {
     minimumFractionDigits: 1,

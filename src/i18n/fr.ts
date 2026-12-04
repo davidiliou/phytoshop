@@ -20,6 +20,14 @@ export const fr: Messages = {
     title: 'Le catalogue',
     empty: 'Le catalogue est vide. Ajoutez un produit dans src/data/products.ts.',
   },
+  filter: {
+    title: 'Tranche de prix',
+    min: 'Minimum (€)',
+    max: 'Maximum (€)',
+    reset: 'Réinitialiser',
+    found: (count) => (count > 1 ? `${count} produits` : `${count} produit`),
+    empty: 'Aucun produit dans cette tranche.',
+  },
   card: { details: 'Voir la fiche', add: 'Ajouter' },
   product: {
     back: '← Retour au catalogue',

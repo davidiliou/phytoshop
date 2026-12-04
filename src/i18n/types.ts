@@ -16,6 +16,14 @@ export interface Messages {
     cta: string;
   };
   catalog: { title: string; empty: string };
+  filter: {
+    title: string;
+    min: string;
+    max: string;
+    reset: string;
+    found: (count: number) => string;
+    empty: string;
+  };
   card: { details: string; add: string };
   product: {
     back: string;

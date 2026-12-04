@@ -17,6 +17,14 @@ export const zh: Messages = {
     cta: '查看目录',
   },
   catalog: { title: '目录', empty: '目录是空的。请在 src/data/products.ts 里添加商品。' },
+  filter: {
+    title: '价格区间',
+    min: '最低 (€)',
+    max: '最高 (€)',
+    reset: '重置',
+    found: (count) => `${count} 件商品`,
+    empty: '这个区间里没有商品。',
+  },
   card: { details: '查看详情', add: '加入' },
   product: {
     back: '← 返回目录',
