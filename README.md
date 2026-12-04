@@ -1,10 +1,10 @@
 # PhytoShop
 
-Petite boutique en ligne, quatre produits. **Phytopower**, une sucette bleue à 0,20 €, slogan « Le goût de la force ». **Phytoboomer**, un robot humanoïde à 499,99 €, slogan « Un robot au boulot, des grands-parents au repos ! ». **Phytovite**, des baskets blanches et bleues à 99,99 €, éclair jaune fluo et grandes ailes bleues et blanches, slogan « Phytovite va plus vite que l’ombre ». **Phytofresh**, un caleçon anti-transpirant bleu et jaune fluo à 14,99 €, slogan « Garde la fraîcheur, même dans le feu de l’action ».
+Petite boutique en ligne, cinq produits. **Phytopower**, une sucette bleue à 0,20 €, slogan « Le goût de la force ». **Phytoboomer**, un robot humanoïde à 499,99 €, slogan « Un robot au boulot, des grands-parents au repos ! ». **Phytovite**, des baskets blanches et bleues à 99,99 €, éclair jaune fluo et grandes ailes bleues et blanches, slogan « Phytovite va plus vite que l’ombre ». **Phytofresh**, un caleçon anti-transpirant bleu et jaune fluo à 14,99 €, slogan « Garde la fraîcheur, même dans le feu de l’action ». **Phytogame**, une tour PC gamer blanche et bleue à 899,99 €, slogan « Pas de lag, que des frags ».
 
 Le dépôt GitHub et le service Render s’appellent `phytoshop`. Le nom affiché de la boutique est PhytoShop.
 
-Le projet sert de base aux stagiaires : on le personnalise dans GitHub Codespaces, puis on le publie sur Render. Le site affiche un en-tête, les quatre produits, une fiche chacun, un panier (ajout, retrait, quantité, total) enregistré dans le navigateur, et une étape de commande. Il n’y a pas de backend.
+Le projet sert de base aux stagiaires : on le personnalise dans GitHub Codespaces, puis on le publie sur Render. Le site affiche un en-tête, les cinq produits, une fiche chacun, un panier (ajout, retrait, quantité, total) enregistré dans le navigateur, et une étape de commande. Il n’y a pas de backend.
 
 ## Pourquoi TypeScript sans framework
 
@@ -58,17 +58,17 @@ src/main.ts                       Clics, panier, navigation
 src/style.css                     Apparence
 ```
 
-Les adresses (`/`, `/produit/phytopower`, `/produit/phytoboomer`, `/produit/phytovite`, `/produit/phytofresh`, `/meilleures-ventes`, `/panier`, `/commande`) sont gérées dans le navigateur. Au rafraîchissement, Render renvoie `index.html` (règle dans `render.yaml`).
+Les adresses (`/`, `/produit/phytopower`, `/produit/phytoboomer`, `/produit/phytovite`, `/produit/phytofresh`, `/produit/phytogame`, `/meilleures-ventes`, `/panier`, `/commande`) sont gérées dans le navigateur. Au rafraîchissement, Render renvoie `index.html` (règle dans `render.yaml`).
 
 ## Changer les produits
 
-Ouvrez `src/data/products.ts`. Le tableau `products` contient Phytopower, Phytoboomer, Phytovite et Phytofresh. Pour un produit de plus, copiez un bloc, collez-le à la suite, et changez `id`, textes, prix et image. La grille du catalogue s’adapte toute seule.
+Ouvrez `src/data/products.ts`. Le tableau `products` contient Phytopower, Phytoboomer, Phytovite, Phytofresh et Phytogame. Pour un produit de plus, copiez un bloc, collez-le à la suite, et changez `id`, textes, prix et image. La grille du catalogue s’adapte toute seule.
 
 - `name`, `shortDescription`, `description` : textes affichés.
 - `priceCents` : prix en **centimes**. `20` = 0,20 €. `49999` = 499,99 €. On évite les nombres à virgule : 499,99 + 3 × 0,20 doit faire 500,59 €, pas un centime à côté.
-- `image` : chemin sous `public/`. Exemple : mettez `photo.jpg` dans `public/images/`, puis `image: '/images/photo.jpg'`. Les quatre produits sont servis en WebP (320, 640 et 1024 px). Phytopower, Phytoboomer et Phytofresh ont un PNG de repli, Phytovite un JPG. La photo des Phytovite est affichée en entier (`object-fit: contain`) pour garder les ailes.
-- `id` : identifiant stable, sans espace (`phytopower`, `phytoboomer`, `phytovite`, `phytofresh`). L’adresse de la fiche est `/produit/` + cet id.
-- `promo` : `null` désactive l’offre. Phytopower : `buy: 4`, `free: 1`. Phytoboomer : `percentOff: 20` et `giftName` (un cadeau par robot). Phytovite : `percentOff: 20`, sans cadeau (99,99 € → 79,99 €). Phytofresh : `buy: 2`, `free: 1` (3 = 29,98 €, 6 = 59,96 €).
+- `image` : chemin sous `public/`. Exemple : mettez `photo.jpg` dans `public/images/`, puis `image: '/images/photo.jpg'`. Les cinq produits sont servis en WebP (320, 640 et 1024 px). Phytopower, Phytoboomer et Phytofresh ont un PNG de repli, Phytovite et Phytogame un JPG. La photo des Phytovite est affichée en entier (`object-fit: contain`) pour garder les ailes.
+- `id` : identifiant stable, sans espace (`phytopower`, `phytoboomer`, `phytovite`, `phytofresh`, `phytogame`). L’adresse de la fiche est `/produit/` + cet id.
+- `promo` : `null` désactive l’offre. Phytopower : `buy: 4`, `free: 1`. Phytoboomer : `percentOff: 20` et `giftName` (un cadeau par robot). Phytovite : `percentOff: 20`, sans cadeau (99,99 € → 79,99 €). Phytofresh : `buy: 2`, `free: 1` (3 = 29,98 €, 6 = 59,96 €). Phytogame : `giftName` seulement (899,99 €, une souris gamer par tour).
 
 Les avis sont dans `src/data/reviews.ts` (prénom, note, date, texte en quatre langues). Ce sont des avis fictifs : la fiche l’indique.
 
@@ -76,7 +76,7 @@ Les avis sont dans `src/data/reviews.ts` (prénom, note, date, texte en quatre l
 
 Le sélecteur **FR / EN / ES / 中文** est dans la navigation. Le français est la langue de départ. Le choix est enregistré dans le navigateur.
 
-Les textes affichés sont dans `src/i18n/fr.ts`, `en.ts`, `es.ts` et `zh.ts`. Les noms PhytoShop, Phytopower, Phytoboomer, Phytovite, Phytofresh et le code Phytonoël10 ne se traduisent pas. Les prix restent en euros, avec la présentation de la langue choisie.
+Les textes affichés sont dans `src/i18n/fr.ts`, `en.ts`, `es.ts` et `zh.ts`. Les noms PhytoShop, Phytopower, Phytoboomer, Phytovite, Phytofresh, Phytogame et le code Phytonoël10 ne se traduisent pas. Les prix restent en euros, avec la présentation de la langue choisie.
 
 ## Décor de Noël
 

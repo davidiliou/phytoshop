@@ -408,7 +408,8 @@ main {
 .card .media .photo,
 .card .media .photo-poster,
 .card .media .photo-shoes,
-.card .media .photo-briefs {
+.card .media .photo-briefs,
+.card .media .photo-tower {
   width: 100%;
   height: 100%;
   aspect-ratio: auto;
@@ -596,6 +597,12 @@ picture {
   object-fit: contain;
   object-position: center;
   background: #fff;
+}
+.photo-tower {
+  aspect-ratio: 2752 / 1536;
+  object-fit: contain;
+  object-position: center;
+  background: #12141a;
 }
 .detail picture {
   border-radius: 18px;

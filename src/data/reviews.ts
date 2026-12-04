@@ -208,6 +208,54 @@ export const reviews: Review[] = [
       zh: '荧光黄看得见。清爽也看得见。口号说到做到。',
     },
   },
+  {
+    productId: 'phytogame',
+    author: 'Malik D.',
+    rating: 5,
+    date: '2026-12-03',
+    text: {
+      fr: 'Pas de lag, que des frags. La souris offerte a signé le dernier.',
+      en: 'No lag, only frags. The free mouse signed the last one.',
+      es: 'Sin lag, solo frags. El ratón de regalo firmó el último.',
+      zh: '没有延迟，只有击杀。赠送的鼠标拿下了最后一个人头。',
+    },
+  },
+  {
+    productId: 'phytogame',
+    author: 'Clara J.',
+    rating: 5,
+    date: '2026-11-26',
+    text: {
+      fr: 'Tour blanche et bleue, logo bien en vue. Le jeu n’a pas eu le temps de ramer.',
+      en: 'White and blue tower, logo in plain sight. The game never had time to stutter.',
+      es: 'Torre blanca y azul, logo bien visible. El juego no tuvo tiempo de ir a tirones.',
+      zh: '白蓝机箱，标志很显眼。游戏根本来不及卡顿。',
+    },
+  },
+  {
+    productId: 'phytogame',
+    author: 'Enzo V.',
+    rating: 4,
+    date: '2026-11-16',
+    text: {
+      fr: '899,99 €, et la souris gamer est dans le carton. Le prix n’a pas bougé. Moi, si.',
+      en: '€899.99, and the gaming mouse is in the box. The price did not move. I did.',
+      es: '899,99 €, y el ratón gamer va en la caja. El precio no se movió. Yo sí.',
+      zh: '899,99 欧元，游戏鼠标就在箱子里。价格没变。我变了。',
+    },
+  },
+  {
+    productId: 'phytogame',
+    author: 'Amina K.',
+    rating: 5,
+    date: '2026-11-08',
+    text: {
+      fr: 'J’ai lancé une partie. Le lag est resté dehors. Les frags, non.',
+      en: 'I started a match. The lag stayed outside. The frags did not.',
+      es: 'Empecé una partida. El lag se quedó fuera. Los frags, no.',
+      zh: '我开了一局。延迟留在门外。击杀没有。',
+    },
+  },
 ];
 
 export function reviewsFor(productId: string): Review[] {

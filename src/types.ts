@@ -17,7 +17,13 @@ export interface PercentPromo {
   giftName?: string;
 }
 
-export type ProductPromo = QuantityPromo | PercentPromo;
+/** Cadeau sans changer le prix. Une unité offerte par article acheté. */
+export interface GiftPromo {
+  label: string;
+  giftName: string;
+}
+
+export type ProductPromo = QuantityPromo | PercentPromo | GiftPromo;
 
 /** Un produit du catalogue. Modifiez les fiches dans `src/data/products.ts`. */
 export interface Product {

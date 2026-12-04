@@ -55,5 +55,11 @@ describe('code Phytonoël10', () => {
     expect(cartTotalCents(six, products)).toBe(5996);
     expect(totalAfterCode(5996, code)).toBe(5396);
     expect(formatPrice(5396).replace(/\s/g, ' ')).toBe('53,96 €');
+
+    const tower = addToCart(emptyCart(), 'phytogame', 1);
+    expect(cartTotalCents(tower, products)).toBe(89999);
+    expect(codeDiscountCents(89999, 10)).toBe(9000);
+    expect(totalAfterCode(89999, code)).toBe(80999);
+    expect(formatPrice(80999).replace(/\s/g, ' ')).toBe('809,99 €');
   });
 });

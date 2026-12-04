@@ -79,17 +79,25 @@ export function payableCents(
 }
 
 export interface GiftLine {
+  productId: string;
   name: string;
   quantity: number;
+}
+
+export function promoGiftName(promo: ProductPromo | null | undefined): string | null {
+  if (!promo || !('giftName' in promo) || !promo.label.trim()) return null;
+  const name = promo.giftName?.trim();
+  if (!name) return null;
+  if ('percentOff' in promo && (promo.percentOff < 1 || promo.percentOff > 100)) return null;
+  return name;
 }
 
 export function giftLines(cart: CartLine[], catalog: Pick<Product, 'id' | 'promo'>[]): GiftLine[] {
   return cart.flatMap((line) => {
     const product = catalog.find((item) => item.id === line.productId);
-    const offer = product ? activePercent(product.promo) : null;
-    const giftName = offer?.giftName?.trim();
+    const giftName = product ? promoGiftName(product.promo) : null;
     if (!giftName || line.quantity < 1) return [];
-    return [{ name: giftName, quantity: line.quantity }];
+    return [{ productId: line.productId, name: giftName, quantity: line.quantity }];
   });
 }
 

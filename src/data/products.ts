@@ -3,7 +3,7 @@ import type { Product } from '../types';
 /**
  * Catalogue PhytoShop — le fichier à modifier en premier.
  *
- * Quatre produits pour l’instant. Pour en ajouter un autre, copiez un bloc
+ * Cinq produits pour l’instant. Pour en ajouter un autre, copiez un bloc
  * dans le tableau et changez l’id, le nom, le prix et l’image.
  *
  * - `priceCents` : prix en centimes (20 = 0,20 €, 49999 = 499,99 €).
@@ -16,6 +16,7 @@ import type { Product } from '../types';
  *   Sucette : `{ label, buy: 4, free: 1 }`. Robot : `{ label, percentOff: 20, giftName }`.
  *   Phytovite : `{ label, percentOff: 20 }` (sans cadeau).
  *   Phytofresh : `{ label, buy: 2, free: 1 }`.
+ *   Phytogame : `{ label, giftName }` (prix inchangé, une souris par tour).
  */
 export const products: Product[] = [
   {
@@ -61,6 +62,17 @@ export const products: Product[] = [
     image: '/images/phytofresh.png',
     stripePaymentLink: '',
     promo: { label: 'BLACK FRIDAY', buy: 2, free: 1 },
+  },
+  {
+    id: 'phytogame',
+    name: 'Phytogame',
+    shortDescription: 'Pas de lag, que des frags',
+    description:
+      'Phytogame est une tour PC gamer blanche et bleue, avec le logo PhytoShop. Son slogan : « Pas de lag, que des frags ». Le Black Friday offre une souris gamer : le prix de la tour ne change pas. 899,99 €.',
+    priceCents: 89999,
+    image: '/images/phytogame.jpg',
+    stripePaymentLink: '',
+    promo: { label: 'BLACK FRIDAY', giftName: 'Souris gamer' },
   },
 ];
 

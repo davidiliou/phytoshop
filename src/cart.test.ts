@@ -66,9 +66,13 @@ describe('offre −20 % et slip de vieux', () => {
     const cart = addToCart(addToCart(emptyCart(), 'phytoboomer', 1), 'phytopower', 5);
     expect(cartTotalCents(cart, products)).toBe(39999 + 80);
     expect(formatPrice(40079).replace(/\s/g, ' ')).toBe('400,79 €');
-    expect(giftLines(cart, products)).toEqual([{ name: 'Slip de vieux', quantity: 1 }]);
+    expect(giftLines(cart, products)).toEqual([
+      { productId: 'phytoboomer', name: 'Slip de vieux', quantity: 1 },
+    ]);
     const two = setQuantity(cart, 'phytoboomer', 2);
-    expect(giftLines(two, products)).toEqual([{ name: 'Slip de vieux', quantity: 2 }]);
+    expect(giftLines(two, products)).toEqual([
+      { productId: 'phytoboomer', name: 'Slip de vieux', quantity: 2 },
+    ]);
     expect(cartTotalCents(two, products)).toBe(79998 + 80);
   });
 });
@@ -105,6 +109,25 @@ describe('panier', () => {
     expect(cartTotalCents(three, products)).toBe(2998);
     const six = setQuantity(emptyCart(), 'phytofresh', 6);
     expect(cartTotalCents(six, products)).toBe(5996);
+  });
+
+  it('vend la Phytogame à 899,99 € et offre une souris par tour', () => {
+    const tower = products.find((product) => product.id === 'phytogame');
+    expect(tower?.priceCents).toBe(89999);
+    expect(tower?.promo).toEqual({ label: 'BLACK FRIDAY', giftName: 'Souris gamer' });
+    expect(formatPrice(89999).replace(/\s/g, ' ')).toBe('899,99 €');
+    expect(payableCents(1, 89999, tower?.promo)).toBe(89999);
+    expect(payableCents(2, 89999, tower?.promo)).toBe(179998);
+    const one = addToCart(emptyCart(), 'phytogame', 1);
+    expect(cartTotalCents(one, products)).toBe(89999);
+    expect(giftLines(one, products)).toEqual([
+      { productId: 'phytogame', name: 'Souris gamer', quantity: 1 },
+    ]);
+    const two = setQuantity(one, 'phytogame', 2);
+    expect(cartTotalCents(two, products)).toBe(179998);
+    expect(giftLines(two, products)).toEqual([
+      { productId: 'phytogame', name: 'Souris gamer', quantity: 2 },
+    ]);
   });
 
   it('solde les Phytovite de 99,99 € à 79,99 €, sans cadeau', () => {

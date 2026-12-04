@@ -12,8 +12,8 @@ export const en: Messages = {
   footer: 'PhytoShop. Without a Stripe Payment Link, checkout stays simulated.',
   hero: {
     title: 'The taste of strength',
-    lede: (lollipop, shoes, briefs) =>
-      `Phytopower at ${lollipop}, Phytoboomer for grandparents, Phytovite at ${shoes}, and Phytofresh at ${briefs}: it keeps you fresh, even in the heat of the action.`,
+    lede: (lollipop, shoes, briefs, tower) =>
+      `Phytopower at ${lollipop}, Phytoboomer for grandparents, Phytovite at ${shoes}, Phytofresh at ${briefs}, and Phytogame at ${tower}: no lag, only frags.`,
     cta: 'See the catalogue',
   },
   catalog: {
@@ -56,6 +56,10 @@ export const en: Messages = {
       'Phytofresh is a blue and neon-yellow anti-perspirant boxer brief, with PHYTOFRESH across the waistband. Its slogan: “Keeps you fresh, even in the heat of the action.” It stays dry when the effort rises. Sold individually.',
     altPhytofresh:
       'Blue and neon-yellow Phytofresh boxer briefs with PHYTOFRESH in neon yellow on the waistband, on a white background',
+    phytogameShort: 'No lag, only frags',
+    phytogameLong:
+      'Phytogame is a white and blue gaming PC tower, with the PhytoShop logo. Its slogan: “No lag, only frags.” Black Friday adds a free gaming mouse. The tower’s price stays the same.',
+    altPhytogame: 'White and blue Phytogame gaming PC tower with the PhytoShop logo, in a desk setup',
   },
   promo: {
     badge: 'BLACK FRIDAY',
@@ -63,6 +67,7 @@ export const en: Messages = {
     buyGetItem: (buy, free) => `Buy ${buy}, get ${free} free`,
     percentGift: (percent) => `−${percent}% · a pair of grandpa underwear free`,
     percentOnly: (percent) => `−${percent}%`,
+    freeMouse: 'a gaming mouse free',
     addOneFree: 'Add 1 more, it’s free.',
     addOneFreeItem: 'Add 1 more, it’s free.',
   },
@@ -83,6 +88,10 @@ export const en: Messages = {
     freeProduct: (count, name, amount) =>
       count > 1 ? `${count} ${name} free − ${amount}` : `1 ${name} free − ${amount}`,
     gift: (count, amount) => `×${count} Grandpa underwear free — ${amount}`,
+    giftMouse: (count, amount) =>
+      count > 1
+        ? `×${count} gaming mice free — ${amount}`
+        : `×${count} gaming mouse free — ${amount}`,
     codeTitle: 'Promo code',
     codeLabel: 'Promo code',
     apply: 'Apply',

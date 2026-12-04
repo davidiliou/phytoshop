@@ -23,7 +23,7 @@ describe('traductions', () => {
       expect(bag.copy.phytoboomerShort.length).toBeGreaterThan(0);
       expect(bag.copy.phytoviteShort).toContain('Phytovite');
       expect(bag.copy.phytofreshShort.length).toBeGreaterThan(0);
-      expect(bag.hero.lede('0,20 €', '79,99 €', '14,99 €')).toContain('Phytofresh');
+      expect(bag.hero.lede('0,20 €', '79,99 €', '14,99 €', '899,99 €')).toContain('Phytogame');
     }
   });
 });

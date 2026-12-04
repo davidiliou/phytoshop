@@ -12,7 +12,7 @@ export interface Messages {
   footer: string;
   hero: {
     title: string;
-    lede: (lollipopPrice: string, shoePrice: string, briefsPrice: string) => string;
+    lede: (lollipopPrice: string, shoePrice: string, briefsPrice: string, towerPrice: string) => string;
     cta: string;
   };
   catalog: { title: string; empty: string };
@@ -40,10 +40,13 @@ export interface Messages {
     phytoviteLong: string;
     phytofreshShort: string;
     phytofreshLong: string;
+    phytogameShort: string;
+    phytogameLong: string;
     altPhytopower: string;
     altPhytoboomer: string;
     altPhytovite: string;
     altPhytofresh: string;
+    altPhytogame: string;
   };
   promo: {
     badge: string;
@@ -51,6 +54,7 @@ export interface Messages {
     buyGetItem: (buy: number, free: number) => string;
     percentGift: (percent: number) => string;
     percentOnly: (percent: number) => string;
+    freeMouse: string;
     addOneFree: string;
     addOneFreeItem: string;
   };
@@ -69,6 +73,7 @@ export interface Messages {
     freeLollipop: (count: number, amount: string) => string;
     freeProduct: (count: number, name: string, amount: string) => string;
     gift: (count: number, amount: string) => string;
+    giftMouse: (count: number, amount: string) => string;
     codeTitle: string;
     codeLabel: string;
     apply: string;

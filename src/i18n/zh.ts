@@ -12,8 +12,8 @@ export const zh: Messages = {
   footer: 'PhytoShop。没有 Stripe 付款链接时，订单只是模拟的。',
   hero: {
     title: '力量的味道',
-    lede: (lollipop, shoes, briefs) =>
-      `Phytopower ${lollipop}，Phytoboomer 让爷爷奶奶休息，Phytovite ${shoes}，Phytofresh ${briefs}：即使在激烈时刻也保持清爽。`,
+    lede: (lollipop, shoes, briefs, tower) =>
+      `Phytopower ${lollipop}，Phytoboomer 让爷爷奶奶休息，Phytovite ${shoes}，Phytofresh ${briefs}，Phytogame ${tower}：没有延迟，只有击杀。`,
     cta: '查看目录',
   },
   catalog: { title: '目录', empty: '目录是空的。请在 src/data/products.ts 里添加商品。' },
@@ -50,6 +50,10 @@ export const zh: Messages = {
     phytofreshLong:
       'Phytofresh 是一条蓝与荧光黄的排汗平角内裤，腰带上写着 PHYTOFRESH。口号是「即使在激烈时刻，也保持清爽」。用力时也保持干爽。按条出售。',
     altPhytofresh: '蓝与荧光黄的 Phytofresh 平角内裤，腰带上有荧光黄 PHYTOFRESH，白底',
+    phytogameShort: '没有延迟，只有击杀',
+    phytogameLong:
+      'Phytogame 是一台白蓝配色的游戏电脑机箱，印着 PhytoShop 标志。口号是「没有延迟，只有击杀」。黑色星期五赠送一只游戏鼠标。机箱价格不变。',
+    altPhytogame: '白蓝配色的 Phytogame 游戏电脑机箱，带有 PhytoShop 标志，放在书桌上',
   },
   promo: {
     badge: '黑色星期五',
@@ -57,6 +61,7 @@ export const zh: Messages = {
     buyGetItem: (buy, free) => `买 ${buy} 赠 ${free}`,
     percentGift: (percent) => `−${percent}% · 赠送一条老头内裤`,
     percentOnly: (percent) => `−${percent}%`,
+    freeMouse: '赠送一只游戏鼠标',
     addOneFree: '再加 1 支，这支免费。',
     addOneFreeItem: '再加 1 条，这条免费。',
   },
@@ -75,6 +80,7 @@ export const zh: Messages = {
     freeLollipop: (count, amount) => `赠送 ${count} 支棒棒糖 − ${amount}`,
     freeProduct: (count, name, amount) => `赠送 ${count} 条 ${name} − ${amount}`,
     gift: (count, amount) => `×${count} 赠送老头内裤 — ${amount}`,
+    giftMouse: (count, amount) => `×${count} 赠送游戏鼠标 — ${amount}`,
     codeTitle: '优惠码',
     codeLabel: '优惠码',
     apply: '使用',

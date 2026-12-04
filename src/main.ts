@@ -25,7 +25,7 @@ import {
 } from './storage';
 import { findPromoCode, promoCodes, totalAfterCode } from './promo-codes';
 import { mountSeason } from './season';
-import { pageTitle, renderPage } from './ui';
+import { formatGiftLine, pageTitle, renderPage } from './ui';
 import type { CartLine, CheckoutDraft, Order } from './types';
 
 const root = document.querySelector<HTMLElement>('#app');
@@ -218,7 +218,7 @@ document.addEventListener('submit', (event) => {
         }),
         ...giftLines(cart, products).map((gift) => ({
           productId: `cadeau-${gift.name}`,
-          name: messages().cart.gift(gift.quantity, formatPrice(0)),
+          name: formatGiftLine(gift.productId, gift.quantity, formatPrice(0)),
           quantity: gift.quantity,
           unitPriceCents: 0,
           paidCents: 0,

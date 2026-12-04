@@ -12,8 +12,8 @@ export const es: Messages = {
   footer: 'PhytoShop. Sin un Payment Link de Stripe, el pedido sigue siendo simulado.',
   hero: {
     title: 'El sabor de la fuerza',
-    lede: (lollipop, shoes, briefs) =>
-      `Phytopower a ${lollipop}, Phytoboomer para los abuelos, las Phytovite a ${shoes}, y Phytofresh a ${briefs}: guarda la frescura, incluso en el fragor de la acción.`,
+    lede: (lollipop, shoes, briefs, tower) =>
+      `Phytopower a ${lollipop}, Phytoboomer para los abuelos, las Phytovite a ${shoes}, Phytofresh a ${briefs}, y Phytogame a ${tower}: sin lag, solo frags.`,
     cta: 'Ver el catálogo',
   },
   catalog: {
@@ -56,6 +56,10 @@ export const es: Messages = {
       'Phytofresh es un bóxer antitranspirante, azul y amarillo flúor, con PHYTOFRESH escrito en la cintura. Su lema: «Guarda la frescura, incluso en el fragor de la acción». Sigue seco cuando el esfuerzo sube. Se vende por unidades.',
     altPhytofresh:
       'Bóxer Phytofresh azul y amarillo flúor, con PHYTOFRESH en amarillo flúor en la cintura, sobre fondo blanco',
+    phytogameShort: 'Sin lag, solo frags',
+    phytogameLong:
+      'Phytogame es una torre de PC gamer blanca y azul, con el logo PhytoShop. Su lema: «Sin lag, solo frags». El Black Friday incluye un ratón gamer de regalo. El precio de la torre no cambia.',
+    altPhytogame: 'Torre de PC gamer Phytogame blanca y azul, con el logo PhytoShop, en un escritorio',
   },
   promo: {
     badge: 'BLACK FRIDAY',
@@ -63,6 +67,7 @@ export const es: Messages = {
     buyGetItem: (buy, free) => `${buy} comprados, ${free} de regalo`,
     percentGift: (percent) => `−${percent} % · unos calzoncillos de abuelo de regalo`,
     percentOnly: (percent) => `−${percent} %`,
+    freeMouse: 'un ratón gamer de regalo',
     addOneFree: 'Añada 1 más, va de regalo.',
     addOneFreeItem: 'Añada 1 más, va de regalo.',
   },
@@ -83,6 +88,10 @@ export const es: Messages = {
     freeProduct: (count, name, amount) =>
       count > 1 ? `${count} ${name} de regalo − ${amount}` : `1 ${name} de regalo − ${amount}`,
     gift: (count, amount) => `×${count} Calzoncillos de abuelo de regalo — ${amount}`,
+    giftMouse: (count, amount) =>
+      count > 1
+        ? `×${count} ratones gamer de regalo — ${amount}`
+        : `×${count} ratón gamer de regalo — ${amount}`,
     codeTitle: 'Código promocional',
     codeLabel: 'Código promocional',
     apply: 'Aplicar',

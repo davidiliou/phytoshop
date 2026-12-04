@@ -5,6 +5,7 @@ import {
   freeQuantity,
   missingForFreeGift,
   payableCents,
+  promoGiftName,
   saleUnitCents,
 } from './cart';
 import { isConfiguredStripeLink, planCheckout } from './checkout';
@@ -47,6 +48,7 @@ function productAlt(id: string, name: string): string {
   if (id === 'phytoboomer') return text.copy.altPhytoboomer;
   if (id === 'phytovite') return text.copy.altPhytovite;
   if (id === 'phytofresh') return text.copy.altPhytofresh;
+  if (id === 'phytogame') return text.copy.altPhytogame;
   return name;
 }
 
@@ -56,6 +58,7 @@ function productShort(product: Product): string {
   if (product.id === 'phytoboomer') return text.copy.phytoboomerShort;
   if (product.id === 'phytovite') return text.copy.phytoviteShort;
   if (product.id === 'phytofresh') return text.copy.phytofreshShort;
+  if (product.id === 'phytogame') return text.copy.phytogameShort;
   return product.shortDescription;
 }
 
@@ -65,6 +68,7 @@ function productLong(product: Product): string {
   if (product.id === 'phytoboomer') return text.copy.phytoboomerLong;
   if (product.id === 'phytovite') return text.copy.phytoviteLong;
   if (product.id === 'phytofresh') return text.copy.phytofreshLong;
+  if (product.id === 'phytogame') return text.copy.phytogameLong;
   return product.description;
 }
 
@@ -79,15 +83,18 @@ function image(product: Product, sizes: string, priority = false): string {
   const poster = product.id === 'phytoboomer';
   const shoes = product.id === 'phytovite';
   const briefs = product.id === 'phytofresh';
-  if (product.id === 'phytopower' || briefs || shoes || poster) {
+  const tower = product.id === 'phytogame';
+  if (product.id === 'phytopower' || briefs || shoes || poster || tower) {
     const klass = poster
       ? 'photo photo-poster'
       : shoes
         ? 'photo photo-shoes'
         : briefs
           ? 'photo photo-briefs'
-          : 'photo';
-    const height = poster ? 682 : shoes ? 775 : 1024;
+          : tower
+            ? 'photo photo-tower'
+            : 'photo';
+    const height = poster ? 682 : shoes ? 775 : tower ? 572 : 1024;
     return `<picture>
       <source type="image/webp" srcset="/images/${product.id}-320.webp 320w, /images/${product.id}-640.webp 640w, /images/${product.id}-1024.webp 1024w" sizes="${sizes}" />
       <img class="${klass}" src="${escapeHtml(product.image)}" alt="${alt}" width="1024" height="${height}" decoding="async" loading="${loading}"${fetchPriority} />
@@ -157,12 +164,16 @@ function percentDeal(line: DisplayLine): string {
   return `<p class="deal">${messages().cart.percentDeal(offer.percentOff, formatPrice(saved))}</p>`;
 }
 
+export function formatGiftLine(productId: string, quantity: number, amount: string): string {
+  if (productId === 'phytogame') return messages().cart.giftMouse(quantity, amount);
+  return messages().cart.gift(quantity, amount);
+}
+
 function giftMarkup(lines: DisplayLine[]): string {
   return lines
     .flatMap((line) => {
-      const offer = activePercent(line.product.promo);
-      if (!offer?.giftName?.trim()) return [];
-      return `<li class="gift-row">${escapeHtml(messages().cart.gift(line.quantity, formatPrice(0)))}</li>`;
+      if (!promoGiftName(line.product.promo)) return [];
+      return `<li class="gift-row">${escapeHtml(formatGiftLine(line.product.id, line.quantity, formatPrice(0)))}</li>`;
     })
     .join('');
 }
@@ -197,12 +208,17 @@ function promoBanner(product: Product): string {
       : text.promo.percentOnly(promo.percentOff);
     return `<p class="bf-banner">${escapeHtml(text.promo.badge)} <span>${escapeHtml(detail)}</span></p>`;
   }
-  if (promo.buy < 1 || promo.free < 1) return '';
-  const deal =
-    product.id === 'phytopower'
-      ? text.promo.buyGet(promo.buy, promo.free)
-      : text.promo.buyGetItem(promo.buy, promo.free);
-  return `<p class="bf-banner">${escapeHtml(text.promo.badge)} <span>${escapeHtml(deal)}</span></p>`;
+  if ('buy' in promo) {
+    if (promo.buy < 1 || promo.free < 1) return '';
+    const deal =
+      product.id === 'phytopower'
+        ? text.promo.buyGet(promo.buy, promo.free)
+        : text.promo.buyGetItem(promo.buy, promo.free);
+    return `<p class="bf-banner">${escapeHtml(text.promo.badge)} <span>${escapeHtml(deal)}</span></p>`;
+  }
+  if (!promo.giftName.trim()) return '';
+  const detail = product.id === 'phytogame' ? text.promo.freeMouse : promo.giftName;
+  return `<p class="bf-banner">${escapeHtml(text.promo.badge)} <span>${escapeHtml(detail)}</span></p>`;
 }
 
 function starGlyphs(filled: number): string {
@@ -293,6 +309,7 @@ function homePage(catalog: Product[]): string {
           formatPrice(featured?.priceCents ?? 0),
           formatPrice(saleUnitCents(shoes?.priceCents ?? 0, shoes?.promo)),
           formatPrice(briefs?.priceCents ?? 0),
+          formatPrice(catalog.find((product) => product.id === 'phytogame')?.priceCents ?? 0),
         ),
       )}</p>
       <a class="button" href="#catalogue">${escapeHtml(messages().hero.cta)}</a>
@@ -461,6 +478,12 @@ function checkoutPage(
       return line.freeQuantity > 0 ? `${row}${offerLine(line, true)}` : row;
     })
     .join('');
+  const gifts = lines
+    .flatMap((line) => {
+      if (!promoGiftName(line.product.promo)) return [];
+      return `<li class="gift-row"><span>${escapeHtml(formatGiftLine(line.product.id, line.quantity, formatPrice(0)))}</span><span>${formatPrice(0)}</span></li>`;
+    })
+    .join('');
 
   const stripeButtons = plan.payable
     .map(
@@ -502,7 +525,7 @@ function checkoutPage(
     </form>
     <aside class="panel">
       <h2>${escapeHtml(messages().checkout.summary)}</h2>
-      <ul class="summary">${summary}</ul>
+      <ul class="summary">${summary}${gifts}</ul>
       ${codeNote}
       <p class="total"><span>${escapeHtml(messages().cart.total)}</span> <strong>${formatPrice(total)}</strong></p>
     </aside>

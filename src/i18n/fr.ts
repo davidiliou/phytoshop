@@ -12,8 +12,8 @@ export const fr: Messages = {
   footer: 'PhytoShop. Sans Payment Link Stripe, la commande reste simulée.',
   hero: {
     title: 'Le goût de la force',
-    lede: (lollipop, shoes, briefs) =>
-      `Phytopower à ${lollipop}, Phytoboomer pour les grands-parents, les Phytovite à ${shoes}, et Phytofresh à ${briefs} : il garde la fraîcheur, même dans le feu de l’action.`,
+    lede: (lollipop, shoes, briefs, tower) =>
+      `Phytopower à ${lollipop}, Phytoboomer pour les grands-parents, les Phytovite à ${shoes}, Phytofresh à ${briefs}, et Phytogame à ${tower} : pas de lag, que des frags.`,
     cta: 'Voir le catalogue',
   },
   catalog: {
@@ -56,6 +56,10 @@ export const fr: Messages = {
       'Phytofresh est un caleçon boxer anti-transpirant, bleu et jaune fluo, avec PHYTOFRESH écrit sur la ceinture. Son slogan : « Garde la fraîcheur, même dans le feu de l’action ». Il reste sec quand l’effort monte. Vendu à l’unité.',
     altPhytofresh:
       'Caleçon boxer Phytofresh bleu et jaune fluo, PHYTOFRESH en jaune fluo sur la ceinture, sur fond blanc',
+    phytogameShort: 'Pas de lag, que des frags',
+    phytogameLong:
+      'Phytogame est une tour PC gamer blanche et bleue, avec le logo PhytoShop. Son slogan : « Pas de lag, que des frags ». Le Black Friday offre une souris gamer : le prix de la tour ne change pas.',
+    altPhytogame: 'Tour PC gamer Phytogame blanche et bleue, avec le logo PhytoShop, dans un bureau',
   },
   promo: {
     badge: 'BLACK FRIDAY',
@@ -63,6 +67,7 @@ export const fr: Messages = {
     buyGetItem: (buy, free) => `${buy} achetés, ${free} offert${free > 1 ? 's' : ''}`,
     percentGift: (percent) => `−${percent} % · un slip de vieux offert`,
     percentOnly: (percent) => `−${percent} %`,
+    freeMouse: 'une souris gamer offerte',
     addOneFree: 'Ajoutez-en 1, elle est offerte.',
     addOneFreeItem: 'Ajoutez-en 1, il est offert.',
   },
@@ -83,6 +88,10 @@ export const fr: Messages = {
     freeProduct: (count, name, amount) =>
       count > 1 ? `${count} ${name} offerts − ${amount}` : `1 ${name} offert − ${amount}`,
     gift: (count, amount) => `×${count} Slip de vieux offert — ${amount}`,
+    giftMouse: (count, amount) =>
+      count > 1
+        ? `×${count} souris gamer offertes — ${amount}`
+        : `×${count} souris gamer offerte — ${amount}`,
     codeTitle: 'Code promo',
     codeLabel: 'Code promo',
     apply: 'Appliquer',
