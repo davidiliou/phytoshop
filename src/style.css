@@ -373,11 +373,15 @@ main {
 .catalog h2 {
   margin-bottom: 1rem;
 }
-.catalog {
-  position: relative;
+.hero-band {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 1rem;
+  align-items: stretch;
+  margin-bottom: 2.2rem;
 }
-.catalog-layout {
-  display: block;
+.hero-band .hero {
+  margin-bottom: 0;
 }
 .filters {
   background: var(--surface);
@@ -385,7 +389,7 @@ main {
   border-radius: var(--radius);
   padding: 1rem 1.1rem 1.15rem;
   box-shadow: var(--shadow);
-  margin-bottom: 1rem;
+  margin: 0;
 }
 .filter-panel {
   margin: 0;
@@ -483,20 +487,18 @@ main {
   width: 100%;
   justify-content: center;
 }
-@media (min-width: 1440px) {
-  .filters {
-    position: fixed;
-    left: 0;
-    width: 168px;
-    margin: 0;
-    z-index: 2;
-  }
+@media (min-width: 761px) {
   .filter-panel summary {
     pointer-events: none;
     list-style: none;
   }
 }
-@media (max-width: 1439px) {
+@media (max-width: 760px) {
+  .hero-band {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+  }
   .filter-panel summary {
     display: flex;
     justify-content: space-between;

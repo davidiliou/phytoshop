@@ -337,7 +337,9 @@ function homePage(catalog: Product[], minCents: number, maxCents: number, filter
   const heroVisual = featured
     ? `<div class="hero-panel media">${image(featured, '(min-width: 760px) 420px, 92vw', true)}${promoRibbon(featured)}</div>`
     : '';
-  return `<section class="hero">
+  return `<div class="hero-band">
+    ${filters}
+    <section class="hero">
     <div>
       ${featured ? promoBanner(featured) : ''}
       <p class="eyebrow">PhytoShop</p>
@@ -353,13 +355,11 @@ function homePage(catalog: Product[], minCents: number, maxCents: number, filter
       <a class="button" href="#catalogue">${escapeHtml(messages().hero.cta)}</a>
     </div>
     ${heroVisual}
-  </section>
+    </section>
+  </div>
   <section id="catalogue" class="catalog">
     <h2>${escapeHtml(messages().catalog.title)}</h2>
-    <div class="catalog-layout">
-      ${filters}
-      <div id="catalog-results">${catalogResultsHtml(catalog, minCents, maxCents)}</div>
-    </div>
+    <div id="catalog-results">${catalogResultsHtml(catalog, minCents, maxCents)}</div>
   </section>`;
 }
 

@@ -67,25 +67,7 @@ function draw(scrollToTop: boolean): void {
   });
   flash = null;
   if (scrollToTop) window.scrollTo(0, 0);
-  placePriceFilter();
 }
-
-function placePriceFilter(): void {
-  const filters = document.querySelector<HTMLElement>('.filters');
-  const hero = document.querySelector<HTMLElement>('.hero');
-  if (!filters) return;
-  if (!hero || !window.matchMedia('(min-width: 1440px)').matches) {
-    filters.style.top = '';
-    return;
-  }
-  const header = document.querySelector('.site-header');
-  const minTop = header ? header.getBoundingClientRect().bottom + 8 : 16;
-  const heroTop = hero.getBoundingClientRect().top;
-  filters.style.top = `${Math.max(minTop, heroTop)}px`;
-}
-
-window.addEventListener('scroll', placePriceFilter, { passive: true });
-window.addEventListener('resize', placePriceFilter);
 
 function go(pathname: string): void {
   window.history.pushState(null, '', pathname);
@@ -147,7 +129,7 @@ document.addEventListener('click', (event) => {
   const summary = target.closest('summary');
   if (
     summary?.parentElement?.classList.contains('filter-panel') &&
-    window.matchMedia('(min-width: 1440px)').matches
+    window.matchMedia('(min-width: 761px)').matches
   ) {
     event.preventDefault();
   }
