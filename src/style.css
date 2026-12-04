@@ -50,9 +50,85 @@ p {
 }
 
 #app {
+  position: relative;
+  z-index: 1;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+}
+.season {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.garland {
+  position: absolute;
+  width: 150px;
+  height: 96px;
+  opacity: 0.85;
+}
+.garland svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.garland-tl {
+  top: 0;
+  left: 0;
+}
+.garland-tr {
+  top: 0;
+  right: 0;
+  transform: scaleX(-1);
+}
+.garland-bl {
+  bottom: 0;
+  left: 0;
+  transform: scaleY(-1);
+}
+.garland-br {
+  right: 0;
+  bottom: 0;
+  transform: scale(-1);
+}
+.flake {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: 1px;
+  height: 1px;
+  color: #fff;
+  font-size: calc(14px * var(--s));
+  line-height: 1;
+  opacity: 0.72;
+  text-shadow: 0 0 6px rgba(29, 78, 216, 0.28);
+  animation: snow var(--d) linear infinite;
+  animation-delay: var(--delay);
+}
+.flake::before {
+  content: '❄';
+}
+@keyframes snow {
+  from {
+    transform: translateY(-12vh);
+  }
+  to {
+    transform: translateY(108vh);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flake {
+    animation: none;
+  }
+}
+@media (max-width: 760px) {
+  .garland {
+    width: 92px;
+    height: 60px;
+    opacity: 0.7;
+  }
 }
 main {
   flex: 1;

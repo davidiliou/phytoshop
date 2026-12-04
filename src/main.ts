@@ -1,4 +1,5 @@
 import './style.css';
+import { seasonalTheme } from './config';
 import { products } from './data/products';
 import {
   addToCart,
@@ -11,11 +12,14 @@ import {
 import { createOrderId, validateCustomer } from './checkout';
 import { parseRoute } from './router';
 import { loadCart, loadOrder, saveCart, saveOrder } from './storage';
+import { mountSeason } from './season';
 import { pageTitle, renderPage } from './ui';
 import type { CartLine, CheckoutDraft, Order } from './types';
 
 const root = document.querySelector<HTMLElement>('#app');
 if (!root) throw new Error('Élément #app introuvable');
+
+mountSeason(seasonalTheme);
 
 const ids = products.map((product) => product.id);
 let cart: CartLine[] = loadCart(ids);

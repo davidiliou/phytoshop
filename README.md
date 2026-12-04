@@ -47,6 +47,7 @@ Le site se recharge quand vous enregistrez un fichier.
 render.yaml                       Déploiement Render (site statique, nom phytoshop)
 index.html                        Page unique
 public/images/                    Photos et illustrations (WebP + PNG de repli)
+src/config.ts                     Décor de saison (`seasonalTheme`)
 src/data/products.ts              Le catalogue : nom, prix, image, lien Stripe
 src/cart.ts                       Calculs du panier (testés, en centimes)
 src/checkout.ts                   Liens Stripe et commande simulée
@@ -66,6 +67,13 @@ Ouvrez `src/data/products.ts`. Le tableau `products` contient Phytopower et Phyt
 - `image` : chemin sous `public/`. Exemple : mettez `photo.jpg` dans `public/images/`, puis `image: '/images/photo.jpg'`. Phytopower et Phytoboomer sont servis en WebP (320, 640 et 1024 px) ; le PNG du même nom est le repli.
 - `id` : identifiant stable, sans espace (`phytopower`, `phytoboomer`). L’adresse de la fiche est `/produit/` + cet id.
 - `promo` : `null` désactive l’offre. Phytopower : `buy: 4`, `free: 1`. Phytoboomer : `percentOff: 20` et `giftName` (un cadeau par robot).
+
+## Décor de Noël
+
+Dans `src/config.ts`, `seasonalTheme` vaut `'noel'` ou `null`.
+
+- `'noel'` : neige légère et branches dans les coins. Le décor est derrière les cartes, ne capte pas les clics, et ne bouge plus si le visiteur demande moins d’animations.
+- `null` : aucun décor. Le reste du site ne change pas.
 
 ## Liens Stripe (mode test)
 
