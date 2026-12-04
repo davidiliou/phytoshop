@@ -72,7 +72,7 @@ Ouvrez `src/data/products.ts`. Le tableau `products` contient Phytopower et Phyt
 
 Dans `src/config.ts`, `seasonalTheme` vaut `'noel'` ou `null`.
 
-- `'noel'` : neige légère et branches dans les coins. Le décor est derrière les cartes, ne capte pas les clics, et ne bouge plus si le visiteur demande moins d’animations.
+- `'noel'` : neige, guirlandes lumineuses, sapins, cadeaux et branches sur les côtés, bonnet sur le logo. Le décor reste dans les marges, derrière les cartes, ne capte pas les clics, et ne bouge plus si le visiteur demande moins d’animations. Sur un écran étroit, les côtés disparaissent pour ne pas gêner.
 - `null` : aucun décor. Le reste du site ne change pas.
 
 ## Liens Stripe (mode test)

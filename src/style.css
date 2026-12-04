@@ -93,6 +93,96 @@ p {
   bottom: 0;
   transform: scale(-1);
 }
+.side-rail {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 84px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4.2rem 0 1rem;
+}
+.side-rail-left {
+  left: 0;
+}
+.side-rail-right {
+  right: 0;
+  transform: scaleX(-1);
+}
+.lights {
+  position: absolute;
+  top: 3.2rem;
+  bottom: 1rem;
+  width: 16px;
+  left: 6px;
+}
+.side-rail-right .lights {
+  left: auto;
+  right: 6px;
+}
+.lights::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 7px;
+  width: 2px;
+  border-radius: 2px;
+  background: #1f6b45;
+}
+.bulb {
+  position: absolute;
+  left: 2px;
+  top: calc(var(--i) * (100% / var(--n)) + 1%);
+  width: 9px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: 0 0 8px var(--c);
+  animation: twinkle 1.7s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -0.18s);
+}
+.deco {
+  display: block;
+  position: relative;
+  z-index: 1;
+}
+.deco-tree {
+  width: 68px;
+  height: 84px;
+}
+.deco-gifts {
+  width: 70px;
+  height: 46px;
+}
+.deco-cane {
+  width: 28px;
+  height: 58px;
+}
+.deco-holly {
+  width: 64px;
+  height: 36px;
+}
+.deco-star {
+  width: 28px;
+  height: 28px;
+}
+body.season-noel .brand {
+  position: relative;
+}
+body.season-noel .brand::before {
+  content: '';
+  position: absolute;
+  left: -2px;
+  top: -13px;
+  width: 22px;
+  height: 22px;
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M5 24c3-12 8-18 11-18s8 6 11 18' fill='%23b91c1c'/%3E%3Cellipse cx='16' cy='24' rx='13' ry='4.2' fill='%23fff'/%3E%3Ccircle cx='25' cy='13' r='3.4' fill='%23fff'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
 .flake {
   position: absolute;
   left: var(--x);
@@ -118,16 +208,29 @@ p {
     transform: translateY(108vh);
   }
 }
+@keyframes twinkle {
+  50% {
+    opacity: 0.28;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
-  .flake {
+  .flake,
+  .bulb {
     animation: none;
   }
 }
+@media (max-width: 1240px) {
+  .side-rail {
+    display: none;
+  }
+}
 @media (max-width: 760px) {
-  .garland {
-    width: 92px;
-    height: 60px;
-    opacity: 0.7;
+  .garland,
+  .side-rail {
+    display: none;
+  }
+  .flake {
+    opacity: 0.4;
   }
 }
 main {
