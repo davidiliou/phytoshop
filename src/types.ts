@@ -1,12 +1,12 @@
-/** Une plante du catalogue. Modifiez les fiches dans `src/data/products.ts`. */
+/** Un produit du catalogue. Modifiez les fiches dans `src/data/products.ts`. */
 export interface Product {
   id: string;
   name: string;
   shortDescription: string;
   description: string;
-  /** Prix en centimes d'euro. 2800 signifie 28,00 €. */
+  /** Prix en centimes d'euro. 20 signifie 0,20 €. */
   priceCents: number;
-  /** Chemin de l'image, par exemple `/images/monstera.svg`. */
+  /** Chemin de l'image, par exemple `/images/sucette-bleue.svg`. */
   image: string;
   /**
    * Payment Link Stripe en mode test (https://buy.stripe.com/test_…).

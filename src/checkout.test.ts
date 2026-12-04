@@ -13,24 +13,24 @@ describe('paiement et commande', () => {
 
   it('passe en commande simulée tant qu’un lien manque', () => {
     const plan = planCheckout([
-      { productId: 'monstera', name: 'Monstera', stripePaymentLink: '' },
+      { productId: 'phytopower', name: 'Phytopower', stripePaymentLink: '' },
       {
-        productId: 'lavande',
-        name: 'Lavande',
-        stripePaymentLink: 'https://buy.stripe.com/test_lavande',
+        productId: 'autre',
+        name: 'Autre article',
+        stripePaymentLink: 'https://buy.stripe.com/test_autre',
       },
     ]);
     expect(plan.mode).toBe('simulee');
-    expect(plan.missingLinkNames).toEqual(['Monstera']);
+    expect(plan.missingLinkNames).toEqual(['Phytopower']);
     expect(plan.payable).toHaveLength(1);
   });
 
   it('propose Stripe quand chaque article a un lien', () => {
     const plan = planCheckout([
       {
-        productId: 'monstera',
-        name: 'Monstera',
-        stripePaymentLink: 'https://buy.stripe.com/test_monstera',
+        productId: 'phytopower',
+        name: 'Phytopower',
+        stripePaymentLink: 'https://buy.stripe.com/test_phytopower',
       },
     ]);
     expect(plan.mode).toBe('stripe');
@@ -45,13 +45,13 @@ describe('paiement et commande', () => {
   });
 
   it('affiche un prix en euros', () => {
-    expect(formatPrice(2800).replace(/\s/g, ' ')).toBe('28,00 €');
-    expect(formatPrice(1450).replace(/\s/g, ' ')).toBe('14,50 €');
+    expect(formatPrice(20).replace(/\s/g, ' ')).toBe('0,20 €');
+    expect(formatPrice(60).replace(/\s/g, ' ')).toBe('0,60 €');
   });
 
   it('reconnaît les pages du site', () => {
     expect(parseRoute('/')).toEqual({ name: 'home' });
-    expect(parseRoute('/produit/monstera')).toEqual({ name: 'product', id: 'monstera' });
+    expect(parseRoute('/produit/phytopower')).toEqual({ name: 'product', id: 'phytopower' });
     expect(parseRoute('/panier/')).toEqual({ name: 'cart' });
     expect(parseRoute('/commande')).toEqual({ name: 'checkout' });
     expect(parseRoute('/commande/confirmation')).toEqual({ name: 'confirmation' });

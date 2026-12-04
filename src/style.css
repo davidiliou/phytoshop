@@ -1,19 +1,19 @@
 :root {
-  --bg: #f4f1ea;
-  --surface: #fffcf8;
-  --ink: #1c2822;
-  --muted: #5c6b63;
-  --line: #e4ddd2;
-  --green: #246246;
-  --green-dark: #173e2c;
-  --soft: #e7f0e9;
-  --sand: #c6a15b;
-  --danger: #8d3b3b;
-  --shadow: 0 12px 32px rgba(28, 40, 34, 0.06);
+  --bg: #eef4ff;
+  --surface: #ffffff;
+  --ink: #10203a;
+  --muted: #4b5d7a;
+  --line: #d5e2f5;
+  --green: #1d4ed8;
+  --green-dark: #1e3a8a;
+  --soft: #dbeafe;
+  --sand: #38bdf8;
+  --danger: #be123c;
+  --shadow: 0 14px 34px rgba(29, 78, 216, 0.1);
   --radius: 18px;
   --max: 1080px;
   --sans: 'Segoe UI', 'Helvetica Neue', system-ui, sans-serif;
-  --serif: 'Iowan Old Style', Palatino, Georgia, serif;
+  --serif: 'Segoe UI', 'Helvetica Neue', system-ui, sans-serif;
   color: var(--ink);
   background: var(--bg);
   font-family: var(--sans);
@@ -131,7 +131,7 @@ main {
   width: min(var(--max), calc(100% - 2rem));
   margin: 0 auto 0.5rem;
   background: var(--soft);
-  border: 1px solid #c9dfd0;
+  border: 1px solid #bfdbfe;
   border-radius: 12px;
   padding: 0.7rem 1rem;
 }
@@ -142,8 +142,8 @@ main {
   gap: 1.5rem;
   align-items: center;
   background:
-    radial-gradient(circle at 90% 10%, rgba(198, 161, 91, 0.28), transparent 36%),
-    linear-gradient(160deg, #eef5ef, #f7f4ee 60%);
+    radial-gradient(circle at 88% 12%, rgba(56, 189, 248, 0.45), transparent 34%),
+    linear-gradient(155deg, #dbeafe, #f8fbff 62%);
   border: 1px solid var(--line);
   border-radius: 28px;
   padding: 2.5rem;
@@ -176,8 +176,11 @@ main {
 }
 .grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 1.2rem;
+}
+.grid-single {
+  grid-template-columns: minmax(280px, 420px);
 }
 .card,
 .panel,
@@ -352,7 +355,7 @@ input[type='email'] {
   gap: 1rem;
 }
 .note {
-  background: #f8f3e8;
+  background: #e0f2fe;
   border-radius: 12px;
   padding: 0.75rem 0.9rem;
   color: var(--muted);

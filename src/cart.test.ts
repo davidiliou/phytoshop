@@ -11,35 +11,46 @@ import {
   setQuantity,
 } from './cart';
 import { products } from './data/products';
+import { formatPrice } from './format';
+
+const sucre = products[0];
 
 describe('panier', () => {
-  it('additionne les prix des deux plantes', () => {
-    let cart = emptyCart();
-    cart = addToCart(cart, 'monstera', 1);
-    cart = addToCart(cart, 'lavande', 2);
-    expect(cartTotalCents(cart, products)).toBe(2800 + 1450 * 2);
-    expect(cartCount(cart)).toBe(3);
+  it('totalise la sucette à 0,20 € sans erreur d’arrondi', () => {
+    const une = addToCart(emptyCart(), sucre.id, 1);
+    const trois = setQuantity(emptyCart(), sucre.id, 3);
+    const sept = setQuantity(emptyCart(), sucre.id, 7);
+    expect(sucre.priceCents).toBe(20);
+    expect(cartTotalCents(une, products)).toBe(20);
+    expect(cartTotalCents(trois, products)).toBe(60);
+    expect(cartTotalCents(sept, products)).toBe(140);
+    expect(formatPrice(20).replace(/\s/g, ' ')).toBe('0,20 €');
+    expect(formatPrice(60).replace(/\s/g, ' ')).toBe('0,60 €');
+    expect(formatPrice(140).replace(/\s/g, ' ')).toBe('1,40 €');
+    expect(cartCount(trois)).toBe(3);
   });
 
-  it('regroupe la même plante et ignore une quantité nulle', () => {
+  it('regroupe le même produit et ignore une quantité nulle', () => {
     const start = emptyCart();
-    const once = addToCart(start, 'monstera', 1);
-    const twice = addToCart(once, 'monstera', 2);
+    const once = addToCart(start, sucre.id, 1);
+    const twice = addToCart(once, sucre.id, 2);
     expect(start).toEqual([]);
-    expect(twice).toEqual([{ productId: 'monstera', quantity: 3 }]);
-    expect(addToCart(twice, 'monstera', 0)).toEqual(twice);
+    expect(twice).toEqual([{ productId: sucre.id, quantity: 3 }]);
+    expect(addToCart(twice, sucre.id, 0)).toEqual(twice);
+    expect(cartTotalCents(twice, products)).toBe(60);
   });
 
   it('plafonne à 99 et retire avec une quantité à zéro', () => {
-    const cart = setQuantity(emptyCart(), 'lavande', 200);
+    const cart = setQuantity(emptyCart(), sucre.id, 200);
     expect(cart[0]?.quantity).toBe(99);
-    expect(setQuantity(cart, 'lavande', 0)).toEqual([]);
+    expect(cartTotalCents(cart, products)).toBe(20 * 99);
+    expect(setQuantity(cart, sucre.id, 0)).toEqual([]);
   });
 
   it('diminue, sans descendre sous 1, puis retire', () => {
-    const cart = addToCart(emptyCart(), 'monstera', 1);
-    expect(changeQuantity(cart, 'monstera', -1)).toEqual(cart);
-    expect(removeFromCart(cart, 'monstera')).toEqual([]);
+    const cart = addToCart(emptyCart(), sucre.id, 1);
+    expect(changeQuantity(cart, sucre.id, -1)).toEqual(cart);
+    expect(removeFromCart(cart, sucre.id)).toEqual([]);
   });
 
   it('ignore un produit inconnu dans le total', () => {
@@ -49,13 +60,13 @@ describe('panier', () => {
 
   it('relit un panier enregistré et écarte les données invalides', () => {
     const raw = JSON.stringify([
-      { productId: 'monstera', quantity: 2 },
+      { productId: sucre.id, quantity: 2 },
       { productId: '', quantity: 1 },
-      { productId: 'lavande', quantity: 1.5 },
+      { productId: 'autre', quantity: 1.5 },
       { nope: true },
     ]);
-    expect(parseCart(raw)).toEqual([{ productId: 'monstera', quantity: 2 }]);
+    expect(parseCart(raw)).toEqual([{ productId: sucre.id, quantity: 2 }]);
     expect(parseCart('pas du json')).toEqual([]);
-    expect(pruneCart(parseCart(raw), ['lavande'])).toEqual([]);
+    expect(pruneCart(parseCart(raw), ['autre'])).toEqual([]);
   });
 });

@@ -42,7 +42,9 @@ function layout(options: {
 <header class="site-header">
   <a class="brand" href="/" data-nav>
     <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
-      <path fill="currentColor" d="M16 3c.4 6 2.2 9.2 7 12-4.8 2.8-6.6 6-7 12-.4-6-2.2-9.2-7-12 4.8-2.8 6.6-6 7-12Z"/>
+      <circle cx="16" cy="12" r="8" fill="currentColor"/>
+      <circle cx="13.5" cy="10" r="2" fill="#ffffff"/>
+      <rect x="14.6" y="18" width="2.8" height="10" rx="1.4" fill="currentColor"/>
     </svg>
     <span>PhytoShop</span>
   </a>
@@ -54,7 +56,7 @@ function layout(options: {
 ${flash}
 <main id="contenu">${options.content}</main>
 <footer class="site-footer">
-  <p>PhytoShop — deux plantes, un panier, une commande. Sans Payment Link Stripe, la commande reste simulée.</p>
+  <p>PhytoShop. Sans Payment Link Stripe, la commande reste simulée.</p>
 </footer>`;
 }
 
@@ -76,20 +78,24 @@ function homePage(catalog: Product[]): string {
     )
     .join('');
 
+  const featured = catalog[0];
+  const heroVisual = featured
+    ? `<div class="hero-panel" aria-hidden="true"><img src="${escapeHtml(featured.image)}" alt="" /></div>`
+    : '';
+  const gridClass = catalog.length === 1 ? 'grid grid-single' : 'grid';
+
   return `<section class="hero">
     <div>
-      <p class="eyebrow">Boutique botanique</p>
-      <h1>Deux plantes, choisies simplement</h1>
-      <p class="lede">Un catalogue court, des prix en euros, un panier qui reste sur cet appareil. De quoi apprendre à faire vivre une petite boutique.</p>
-      <a class="button" href="#catalogue">Voir les plantes</a>
+      <p class="eyebrow">PhytoShop</p>
+      <h1>Le goût de la force</h1>
+      <p class="lede">Phytopower, la sucette bleue qui permet de reprendre de l’énergie, à 0,20&nbsp;€.</p>
+      <a class="button" href="#catalogue">Voir Phytopower</a>
     </div>
-    <div class="hero-panel" aria-hidden="true">
-      <img src="/images/monstera.svg" alt="" />
-    </div>
+    ${heroVisual}
   </section>
   <section id="catalogue" class="catalog">
     <h2>Le catalogue</h2>
-    <div class="grid">${cards}</div>
+    <div class="${gridClass}">${cards || '<p>Le catalogue est vide. Ajoutez un produit dans src/data/products.ts.</p>'}</div>
   </section>`;
 }
 
@@ -121,7 +127,7 @@ function cartPage(lines: DisplayLine[], total: number): string {
     return `<section class="panel">
       <h1>Votre panier</h1>
       <p>Il est vide pour le moment.</p>
-      <a class="button" href="/" data-nav>Voir les plantes</a>
+      <a class="button" href="/" data-nav>Voir le catalogue</a>
     </section>`;
   }
   const rows = lines
@@ -161,7 +167,7 @@ function checkoutPage(lines: DisplayLine[], total: number, draft: CheckoutDraft)
     return `<section class="panel">
       <h1>Commande</h1>
       <p>Votre panier est vide.</p>
-      <a class="button" href="/" data-nav>Voir les plantes</a>
+      <a class="button" href="/" data-nav>Voir le catalogue</a>
     </section>`;
   }
 
@@ -255,10 +261,10 @@ function notFoundPage(): string {
 export function pageTitle(route: Route, catalog: Product[]): string {
   if (route.name === 'product') {
     const product = catalog.find((item) => item.id === route.id);
-    return product ? `${product.name} — PhytoShop` : 'Plante introuvable — PhytoShop';
+    return product ? `${product.name} — PhytoShop` : 'Produit introuvable — PhytoShop';
   }
   const titles: Record<Exclude<Route['name'], 'product'>, string> = {
-    home: 'PhytoShop — Plantes d’intérieur',
+    home: 'PhytoShop',
     cart: 'Panier — PhytoShop',
     checkout: 'Commande — PhytoShop',
     confirmation: 'Commande simulée — PhytoShop',
@@ -285,7 +291,7 @@ export function renderPage(options: {
     const product = options.catalog.find((item) => item.id === route.id);
     content = product
       ? productPage(product)
-      : `<section class="panel"><h1>Plante introuvable</h1><p>Cette fiche n’existe pas dans le catalogue.</p><a class="button" href="/" data-nav>Retour à l’accueil</a></section>`;
+      : `<section class="panel"><h1>Produit introuvable</h1><p>Cette fiche n’existe pas dans le catalogue.</p><a class="button" href="/" data-nav>Retour à l’accueil</a></section>`;
   }
   if (route.name === 'cart') content = cartPage(lines, total);
   if (route.name === 'checkout') content = checkoutPage(lines, total, options.draft);
