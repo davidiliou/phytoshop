@@ -9,6 +9,7 @@ import {
 } from './cart';
 import { isConfiguredStripeLink, planCheckout } from './checkout';
 import { escapeHtml, formatPrice } from './format';
+import { codeDiscountCents, promoCodes, type PromoCode } from './promo-codes';
 import { productPath } from './router';
 import type { CartLine, CheckoutDraft, Order, Product, Route } from './types';
 
@@ -72,6 +73,7 @@ function layout(options: {
 }): string {
   const home = options.route.name === 'home' ? ' aria-current="page"' : '';
   const cart = options.route.name === 'cart' ? ' aria-current="page"' : '';
+  const codes = options.route.name === 'codes' ? ' aria-current="page"' : '';
   const badge = options.count > 0 ? `<span class="badge">${options.count}</span>` : '';
   const flash = options.flash
     ? `<p class="flash" role="status">${escapeHtml(options.flash)}</p>`
@@ -90,6 +92,7 @@ function layout(options: {
   <nav class="nav" aria-label="Navigation principale">
     <a href="/" data-nav${home}>Accueil</a>
     <a class="cart-link" href="/panier" data-nav${cart}>Panier ${badge}</a>
+    <a href="/codes-reduction" data-nav${codes}>Codes de réduction</a>
   </nav>
 </header>
 ${flash}
@@ -230,12 +233,56 @@ function productPage(product: Product): string {
   </article>`;
 }
 
-function cartPage(lines: DisplayLine[], total: number): string {
+function codesPage(): string {
+  const cards = promoCodes
+    .map(
+      (code) => `<article class="code-offer">
+        <p class="code-value">${escapeHtml(code.code)}</p>
+        <p class="bf-banner">−${code.percentOff} %</p>
+        <p>À saisir dans le panier. La réduction s’applique sur le total, après les offres Black Friday.</p>
+        <button type="button" class="button" data-action="copy-code" data-code="${escapeHtml(code.code)}">Copier le code</button>
+      </article>`,
+    )
+    .join('');
+  return `<section class="panel">
+    <p class="eyebrow">Noël</p>
+    <h1>Codes de réduction</h1>
+    <div class="code-list">${cards}</div>
+    <a class="button button-ghost" href="/panier" data-nav>Aller au panier</a>
+  </section>`;
+}
+
+function promoCodeForm(code: PromoCode | null, error: string | null, draft: string): string {
+  const applied = code
+    ? `<p class="deal">Code ${escapeHtml(code.code)} appliqué (−${code.percentOff} %).</p>
+       <button type="button" class="text-button" data-action="remove-code">Retirer le code</button>`
+    : '';
+  return `<form class="promo-form" data-form="promo-code">
+    <label>Code promo
+      <input name="code" type="text" value="${escapeHtml(draft)}" autocomplete="off" />
+    </label>
+    <button class="button" type="submit">Appliquer</button>
+  </form>
+  ${error ? `<p class="error">${escapeHtml(error)}</p>` : ''}
+  ${applied}`;
+}
+
+function cartPage(
+  lines: DisplayLine[],
+  summary: { code: PromoCode | null; discountCents: number; totalCents: number },
+  codeState: { error: string | null; draft: string },
+): string {
+  const codeBlock = `<div class="code-box">
+    <h2>Code promo</h2>
+    ${promoCodeForm(summary.code, codeState.error, codeState.draft)}
+    ${summary.discountCents > 0 ? `<p class="deal">Code ${escapeHtml(summary.code?.code ?? '')} −${summary.code?.percentOff} % − ${formatPrice(summary.discountCents)}</p>` : ''}
+  </div>`;
   if (lines.length === 0) {
     return `<section class="panel">
       <h1>Votre panier</h1>
       <p>Il est vide pour le moment.</p>
       <a class="button" href="/" data-nav>Voir le catalogue</a>
+      ${codeBlock}
     </section>`;
   }
   const rows = lines
@@ -265,7 +312,8 @@ function cartPage(lines: DisplayLine[], total: number): string {
   return `<section class="panel">
     <h1>Votre panier</h1>
     <ul class="cart-list">${rows}${giftMarkup(lines)}</ul>
-    <p class="total"><span>Total</span> <strong>${formatPrice(total)}</strong></p>
+    ${codeBlock}
+    <p class="total"><span>Total</span> <strong>${formatPrice(summary.totalCents)}</strong></p>
     <div class="card-actions">
       <a class="button button-ghost" href="/" data-nav>Continuer</a>
       <a class="button" href="/commande" data-nav>Passer à la commande</a>
@@ -273,7 +321,12 @@ function cartPage(lines: DisplayLine[], total: number): string {
   </section>`;
 }
 
-function checkoutPage(lines: DisplayLine[], total: number, draft: CheckoutDraft): string {
+function checkoutPage(
+  lines: DisplayLine[],
+  total: number,
+  draft: CheckoutDraft,
+  codeNote = '',
+): string {
   if (lines.length === 0) {
     return `<section class="panel">
       <h1>Commande</h1>
@@ -332,6 +385,7 @@ function checkoutPage(lines: DisplayLine[], total: number, draft: CheckoutDraft)
     <aside class="panel">
       <h2>Récapitulatif</h2>
       <ul class="summary">${summary}</ul>
+      ${codeNote}
       <p class="total"><span>Total</span> <strong>${formatPrice(total)}</strong></p>
     </aside>
   </section>`;
@@ -377,6 +431,7 @@ export function pageTitle(route: Route, catalog: Product[]): string {
   const titles: Record<Exclude<Route['name'], 'product'>, string> = {
     home: 'PhytoShop',
     cart: 'Panier — PhytoShop',
+    codes: 'Codes de réduction — PhytoShop',
     checkout: 'Commande — PhytoShop',
     confirmation: 'Commande simulée — PhytoShop',
     'not-found': 'Page introuvable — PhytoShop',
@@ -391,10 +446,18 @@ export function renderPage(options: {
   flash: string | null;
   draft: CheckoutDraft;
   order: Order | null;
+  appliedCode: PromoCode | null;
+  codeError: string | null;
+  codeDraft: string;
 }): string {
   const route = options.route;
   const lines = displayLines(options.cart, options.catalog);
-  const total = cartTotalCents(options.cart, options.catalog);
+  const merchandise = cartTotalCents(options.cart, options.catalog);
+  const discountCents = options.appliedCode
+    ? codeDiscountCents(merchandise, options.appliedCode.percentOff)
+    : 0;
+  const total = merchandise - discountCents;
+  const summary = { code: options.appliedCode, discountCents, totalCents: total };
   let content = notFoundPage();
 
   if (route.name === 'home') content = homePage(options.catalog);
@@ -404,8 +467,14 @@ export function renderPage(options: {
       ? productPage(product)
       : `<section class="panel"><h1>Produit introuvable</h1><p>Cette fiche n’existe pas dans le catalogue.</p><a class="button" href="/" data-nav>Retour à l’accueil</a></section>`;
   }
-  if (route.name === 'cart') content = cartPage(lines, total);
-  if (route.name === 'checkout') content = checkoutPage(lines, total, options.draft);
+  if (route.name === 'codes') content = codesPage();
+  if (route.name === 'cart')
+    content = cartPage(lines, summary, { error: options.codeError, draft: options.codeDraft });
+  const codeNote =
+    summary.discountCents > 0 && summary.code
+      ? `<p class="deal">Code ${escapeHtml(summary.code.code)} −${summary.code.percentOff} % − ${formatPrice(summary.discountCents)}</p>`
+      : '';
+  if (route.name === 'checkout') content = checkoutPage(lines, total, options.draft, codeNote);
   if (route.name === 'confirmation') content = confirmationPage(options.order);
 
   return layout({

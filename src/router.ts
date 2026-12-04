@@ -11,6 +11,7 @@ export function parseRoute(pathname: string): Route {
   const product = path.match(/^\/produit\/([^/]+)$/);
   if (product) return { name: 'product', id: decodeURIComponent(product[1]) };
   if (path === '/panier') return { name: 'cart' };
+  if (path === '/codes-reduction') return { name: 'codes' };
   if (path === '/commande') return { name: 'checkout' };
   if (path === '/commande/confirmation') return { name: 'confirmation' };
   return { name: 'not-found' };

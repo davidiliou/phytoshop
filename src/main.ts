@@ -11,7 +11,8 @@ import {
 } from './cart';
 import { createOrderId, validateCustomer } from './checkout';
 import { parseRoute } from './router';
-import { loadCart, loadOrder, saveCart, saveOrder } from './storage';
+import { loadCart, loadOrder, loadPromoCode, saveCart, saveOrder, savePromoCode } from './storage';
+import { findPromoCode, promoCodes, totalAfterCode } from './promo-codes';
 import { mountSeason } from './season';
 import { pageTitle, renderPage } from './ui';
 import type { CartLine, CheckoutDraft, Order } from './types';
@@ -27,6 +28,9 @@ saveCart(cart);
 
 let flash: string | null = null;
 let draft: CheckoutDraft = { name: '', email: '', errors: {} };
+let appliedCode = loadPromoCode(promoCodes);
+let codeError: string | null = null;
+let codeDraft = '';
 
 function draw(scrollToTop: boolean): void {
   const route = parseRoute(window.location.pathname);
@@ -38,6 +42,9 @@ function draw(scrollToTop: boolean): void {
     flash,
     draft,
     order: loadOrder(),
+    appliedCode,
+    codeError,
+    codeDraft,
   });
   flash = null;
   if (scrollToTop) window.scrollTo(0, 0);
@@ -68,8 +75,33 @@ document.addEventListener('click', (event) => {
 
   const control = target.closest<HTMLElement>('[data-action]');
   if (!control) return;
-  const productId = control.dataset.productId ?? '';
   const action = control.dataset.action;
+
+  if (action === 'copy-code') {
+    const value = control.dataset.code ?? '';
+    void navigator.clipboard.writeText(value).then(
+      () => {
+        flash = 'Code copié.';
+        draw(false);
+      },
+      () => {
+        flash = 'Sélectionnez le code pour le copier.';
+        draw(false);
+      },
+    );
+    return;
+  }
+
+  if (action === 'remove-code') {
+    appliedCode = null;
+    savePromoCode(null);
+    codeError = null;
+    flash = 'Code retiré.';
+    draw(false);
+    return;
+  }
+
+  const productId = control.dataset.productId ?? '';
   const product = products.find((item) => item.id === productId);
   if (!product) return;
 
@@ -108,6 +140,25 @@ document.addEventListener('submit', (event) => {
     return;
   }
 
+  if (form.dataset.form === 'promo-code') {
+    event.preventDefault();
+    const value = String(new FormData(form).get('code') ?? '');
+    codeDraft = value;
+    const found = findPromoCode(promoCodes, value);
+    if (!found) {
+      codeError = 'Ce code n’est pas valable.';
+      draw(false);
+      return;
+    }
+    appliedCode = found;
+    savePromoCode(found.code);
+    codeError = null;
+    codeDraft = '';
+    flash = `Code ${found.code} appliqué.`;
+    draw(false);
+    return;
+  }
+
   if (form.dataset.form === 'checkout') {
     event.preventDefault();
     const data = new FormData(form);
@@ -123,6 +174,8 @@ document.addEventListener('submit', (event) => {
       go('/panier');
       return;
     }
+    const merchandise = cartTotalCents(cart, products);
+    const due = totalAfterCode(merchandise, appliedCode);
     const order: Order = {
       id: createOrderId(),
       createdAt: new Date().toISOString(),
@@ -149,8 +202,19 @@ document.addEventListener('submit', (event) => {
           unitPriceCents: 0,
           paidCents: 0,
         })),
+        ...(appliedCode
+          ? [
+              {
+                productId: `code-${appliedCode.code}`,
+                name: `Code ${appliedCode.code}`,
+                quantity: 1,
+                unitPriceCents: due - merchandise,
+                paidCents: due - merchandise,
+              },
+            ]
+          : []),
       ],
-      totalCents: cartTotalCents(cart, products),
+      totalCents: due,
       mode: 'simulee',
     };
     saveOrder(order);

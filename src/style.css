@@ -279,8 +279,10 @@ main {
 }
 .nav {
   display: flex;
+  flex-wrap: wrap;
   gap: 1.2rem;
   align-items: center;
+  justify-content: flex-end;
 }
 .nav a {
   text-decoration: none;
@@ -448,6 +450,31 @@ picture {
   margin: 0.3rem 0 0;
   color: #1d4ed8;
   font-weight: 700;
+}
+.code-list {
+  display: grid;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.code-value {
+  margin: 0;
+  font-size: 1.8rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+.promo-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: end;
+  margin: 0.4rem 0 0.6rem;
+}
+.promo-form label {
+  display: grid;
+  gap: 0.3rem;
+}
+.code-box {
+  margin-top: 1rem;
 }
 .photo {
   aspect-ratio: 1;

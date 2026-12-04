@@ -48,6 +48,7 @@ render.yaml                       Déploiement Render (site statique, nom phytos
 index.html                        Page unique
 public/images/                    Photos et illustrations (WebP + PNG de repli)
 src/config.ts                     Décor de saison (`seasonalTheme`)
+src/promo-codes.ts                Codes promo (Phytonoël10, −10 %)
 src/data/products.ts              Le catalogue : nom, prix, image, lien Stripe
 src/cart.ts                       Calculs du panier (testés, en centimes)
 src/checkout.ts                   Liens Stripe et commande simulée
@@ -87,7 +88,9 @@ Pour brancher un vrai paiement de test :
 4. Rechargez le site. Sur la commande, un bouton **Payer sur Stripe (mode test)** s’ouvre dans un nouvel onglet.
 5. Carte de test Stripe : `4242 4242 4242 4242`, une date future, un CVC quelconque.
 
-Un Payment Link concerne **un article**. Il ne reprend pas automatiquement le total du panier ni la quantité choisie ici (la quantité réglable se configure dans Stripe). La commande simulée, elle, utilise bien les quantités du panier. Tant qu’un article du panier n’a pas de lien valide, la confirmation simulée reste le chemin principal.
+Un Payment Link concerne **un article**. Il ne reprend pas automatiquement le total du panier, la quantité choisie ici, ni le code promo (Phytonoël10, −10 %). Ces réductions apparaissent seulement sur la commande simulée. Tant qu’un article du panier n’a pas de lien valide, la confirmation simulée reste le chemin principal.
+
+Les codes se règlent dans `src/promo-codes.ts`.
 
 ## Déployer sur Render
 

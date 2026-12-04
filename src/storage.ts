@@ -1,8 +1,10 @@
 import { parseCart, pruneCart } from './cart';
+import { findPromoCode, type PromoCode } from './promo-codes';
 import type { CartLine, Order } from './types';
 
 const CART_KEY = 'phytoshop.cart';
 const ORDER_KEY = 'phytoshop.lastOrder';
+const CODE_KEY = 'phytoshop.promoCode';
 
 export function loadCart(productIds: string[]): CartLine[] {
   const stored = parseCart(localStorage.getItem(CART_KEY));
@@ -31,4 +33,15 @@ export function loadOrder(): Order | null {
 
 export function saveOrder(order: Order): void {
   sessionStorage.setItem(ORDER_KEY, JSON.stringify(order));
+}
+
+export function loadPromoCode(codes: PromoCode[]): PromoCode | null {
+  const raw = localStorage.getItem(CODE_KEY);
+  if (!raw) return null;
+  return findPromoCode(codes, raw);
+}
+
+export function savePromoCode(code: string | null): void {
+  if (!code) localStorage.removeItem(CODE_KEY);
+  else localStorage.setItem(CODE_KEY, code);
 }
