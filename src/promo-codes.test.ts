@@ -38,12 +38,12 @@ describe('code Phytonoël10', () => {
     expect(totalAfterCode(40079, null)).toBe(40079);
 
     const shoes = addToCart(emptyCart(), 'phytovite', 1);
-    expect(cartTotalCents(shoes, products)).toBe(9999);
-    expect(totalAfterCode(9999, code)).toBe(8999);
-    expect(formatPrice(8999).replace(/\s/g, ' ')).toBe('89,99 €');
+    expect(cartTotalCents(shoes, products)).toBe(7999);
+    expect(totalAfterCode(7999, code)).toBe(7199);
+    expect(formatPrice(7199).replace(/\s/g, ' ')).toBe('71,99 €');
 
     const three = addToCart(both, 'phytovite', 1);
-    expect(cartTotalCents(three, products)).toBe(50078);
-    expect(totalAfterCode(50078, code)).toBe(45070);
+    expect(cartTotalCents(three, products)).toBe(48078);
+    expect(totalAfterCode(48078, code)).toBe(43270);
   });
 });

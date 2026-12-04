@@ -14,7 +14,7 @@ import type { Product } from '../types';
  *   ou collez un Payment Link Stripe de test.
  * - `promo` : offre. `null` pour la couper.
  *   Sucette : `{ label, buy: 4, free: 1 }`. Robot : `{ label, percentOff: 20, giftName }`.
- *   Phytovite : `null` (pas d’offre Black Friday).
+ *   Phytovite : `{ label, percentOff: 20 }` (sans cadeau).
  */
 export const products: Product[] = [
   {
@@ -48,7 +48,7 @@ export const products: Product[] = [
     priceCents: 9999,
     image: '/images/phytovite.jpg',
     stripePaymentLink: '',
-    promo: null,
+    promo: { label: 'BLACK FRIDAY', percentOff: 20 },
   },
 ];
 

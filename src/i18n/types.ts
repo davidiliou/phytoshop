@@ -39,6 +39,7 @@ export interface Messages {
     badge: string;
     buyGet: (buy: number, free: number) => string;
     percentGift: (percent: number) => string;
+    percentOnly: (percent: number) => string;
     addOneFree: string;
   };
   cart: {

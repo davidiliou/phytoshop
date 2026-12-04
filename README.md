@@ -68,7 +68,7 @@ Ouvrez `src/data/products.ts`. Le tableau `products` contient Phytopower, Phytob
 - `priceCents` : prix en **centimes**. `20` = 0,20 €. `49999` = 499,99 €. On évite les nombres à virgule : 499,99 + 3 × 0,20 doit faire 500,59 €, pas un centime à côté.
 - `image` : chemin sous `public/`. Exemple : mettez `photo.jpg` dans `public/images/`, puis `image: '/images/photo.jpg'`. Les trois produits sont servis en WebP (320, 640 et 1024 px). Phytopower et Phytoboomer ont un PNG de repli, Phytovite un JPG. La photo des Phytovite est affichée en entier (`object-fit: contain`) pour garder les ailes.
 - `id` : identifiant stable, sans espace (`phytopower`, `phytoboomer`, `phytovite`). L’adresse de la fiche est `/produit/` + cet id.
-- `promo` : `null` désactive l’offre. Phytopower : `buy: 4`, `free: 1`. Phytoboomer : `percentOff: 20` et `giftName` (un cadeau par robot). Phytovite : `null`.
+- `promo` : `null` désactive l’offre. Phytopower : `buy: 4`, `free: 1`. Phytoboomer : `percentOff: 20` et `giftName` (un cadeau par robot). Phytovite : `percentOff: 20`, sans cadeau (99,99 € → 79,99 €).
 
 ## Langues
 

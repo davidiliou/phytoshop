@@ -44,6 +44,7 @@ export const zh: Messages = {
     badge: '黑色星期五',
     buyGet: (buy, free) => `买 ${buy} 赠 ${free}`,
     percentGift: (percent) => `−${percent}% · 赠送一条老头内裤`,
+    percentOnly: (percent) => `−${percent}%`,
     addOneFree: '再加 1 支，这支免费。',
   },
   cart: {

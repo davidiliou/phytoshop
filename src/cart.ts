@@ -87,8 +87,9 @@ export function giftLines(cart: CartLine[], catalog: Pick<Product, 'id' | 'promo
   return cart.flatMap((line) => {
     const product = catalog.find((item) => item.id === line.productId);
     const offer = product ? activePercent(product.promo) : null;
-    if (!offer?.giftName.trim() || line.quantity < 1) return [];
-    return [{ name: offer.giftName.trim(), quantity: line.quantity }];
+    const giftName = offer?.giftName?.trim();
+    if (!giftName || line.quantity < 1) return [];
+    return [{ name: giftName, quantity: line.quantity }];
   });
 }
 

@@ -148,7 +148,7 @@ function giftMarkup(lines: DisplayLine[]): string {
   return lines
     .flatMap((line) => {
       const offer = activePercent(line.product.promo);
-      if (!offer?.giftName.trim()) return [];
+      if (!offer?.giftName?.trim()) return [];
       return `<li class="gift-row">${escapeHtml(messages().cart.gift(line.quantity, formatPrice(0)))}</li>`;
     })
     .join('');
@@ -178,7 +178,10 @@ function promoBanner(product: Product): string {
   if (!promo) return '';
   if ('percentOff' in promo) {
     if (promo.percentOff < 1) return '';
-    return `<p class="bf-banner">${escapeHtml(text.promo.badge)} <span>${escapeHtml(text.promo.percentGift(promo.percentOff))}</span></p>`;
+    const detail = promo.giftName?.trim()
+      ? text.promo.percentGift(promo.percentOff)
+      : text.promo.percentOnly(promo.percentOff);
+    return `<p class="bf-banner">${escapeHtml(text.promo.badge)} <span>${escapeHtml(detail)}</span></p>`;
   }
   if (promo.buy < 1 || promo.free < 1) return '';
   return `<p class="bf-banner">${escapeHtml(text.promo.badge)} <span>${escapeHtml(text.promo.buyGet(promo.buy, promo.free))}</span></p>`;
@@ -229,7 +232,7 @@ function homePage(catalog: Product[]): string {
       <p class="lede">${escapeHtml(
         messages().hero.lede(
           formatPrice(featured?.priceCents ?? 0),
-          formatPrice(shoes?.priceCents ?? 0),
+          formatPrice(saleUnitCents(shoes?.priceCents ?? 0, shoes?.promo)),
         ),
       )}</p>
       <a class="button" href="#catalogue">${escapeHtml(messages().hero.cta)}</a>

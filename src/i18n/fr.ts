@@ -49,6 +49,7 @@ export const fr: Messages = {
     badge: 'BLACK FRIDAY',
     buyGet: (buy, free) => `${buy} achetées, ${free} offerte${free > 1 ? 's' : ''}`,
     percentGift: (percent) => `−${percent} % · un slip de vieux offert`,
+    percentOnly: (percent) => `−${percent} %`,
     addOneFree: 'Ajoutez-en 1, elle est offerte.',
   },
   cart: {

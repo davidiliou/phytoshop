@@ -8,13 +8,13 @@ export interface QuantityPromo {
   free: number;
 }
 
-/** Réduction en pourcentage et un cadeau par article. */
+/** Réduction en pourcentage. Le cadeau est facultatif. */
 export interface PercentPromo {
   label: string;
   /** 20 signifie −20 %. */
   percentOff: number;
-  /** Nom du cadeau, par exemple « Slip de vieux ». */
-  giftName: string;
+  /** Nom du cadeau, par exemple « Slip de vieux ». Absent : pas de cadeau. */
+  giftName?: string;
 }
 
 export type ProductPromo = QuantityPromo | PercentPromo;
