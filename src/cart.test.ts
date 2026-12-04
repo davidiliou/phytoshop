@@ -88,6 +88,16 @@ describe('panier', () => {
     expect(cartCount(trois)).toBe(3);
   });
 
+  it('vend les Phytovite à 99,99 €, sans offre Black Friday', () => {
+    const shoes = products.find((product) => product.id === 'phytovite');
+    expect(shoes?.priceCents).toBe(9999);
+    expect(shoes?.promo).toBeNull();
+    const cart = addToCart(emptyCart(), 'phytovite', 1);
+    expect(cartTotalCents(cart, products)).toBe(9999);
+    expect(formatPrice(9999).replace(/\s/g, ' ')).toBe('99,99 €');
+    expect(giftLines(cart, products)).toEqual([]);
+  });
+
   it('additionne 499,99 € et trois sucettes à 0,20 €', () => {
     const robot = products.find((product) => product.id === 'phytoboomer');
     expect(robot?.priceCents).toBe(49999);

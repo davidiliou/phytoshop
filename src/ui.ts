@@ -44,6 +44,7 @@ function productAlt(id: string, name: string): string {
   const text = messages();
   if (id === 'phytopower') return text.copy.altPhytopower;
   if (id === 'phytoboomer') return text.copy.altPhytoboomer;
+  if (id === 'phytovite') return text.copy.altPhytovite;
   return name;
 }
 
@@ -51,6 +52,7 @@ function productShort(product: Product): string {
   const text = messages();
   if (product.id === 'phytopower') return text.copy.phytopowerShort;
   if (product.id === 'phytoboomer') return text.copy.phytoboomerShort;
+  if (product.id === 'phytovite') return text.copy.phytoviteShort;
   return product.shortDescription;
 }
 
@@ -58,6 +60,7 @@ function productLong(product: Product): string {
   const text = messages();
   if (product.id === 'phytopower') return text.copy.phytopowerLong;
   if (product.id === 'phytoboomer') return text.copy.phytoboomerLong;
+  if (product.id === 'phytovite') return text.copy.phytoviteLong;
   return product.description;
 }
 
@@ -70,7 +73,7 @@ function image(product: Product, sizes: string, priority = false): string {
   const loading = priority ? 'eager' : 'lazy';
   const fetchPriority = priority ? ' fetchpriority="high"' : '';
   const poster = product.id === 'phytoboomer';
-  if (product.id === 'phytopower' || poster) {
+  if (product.id === 'phytopower' || product.id === 'phytovite' || poster) {
     const klass = poster ? 'photo photo-poster' : 'photo';
     const height = poster ? 682 : 1024;
     return `<picture>
@@ -211,6 +214,7 @@ function homePage(catalog: Product[]): string {
     .join('');
 
   const featured = catalog[0];
+  const shoes = catalog.find((product) => product.id === 'phytovite');
   const heroVisual = featured
     ? `<div class="hero-panel media">${image(featured, '(min-width: 760px) 420px, 92vw', true)}${promoRibbon(featured)}</div>`
     : '';
@@ -221,7 +225,12 @@ function homePage(catalog: Product[]): string {
       ${featured ? promoBanner(featured) : ''}
       <p class="eyebrow">PhytoShop</p>
       <h1>${escapeHtml(messages().hero.title)}</h1>
-      <p class="lede">${escapeHtml(messages().hero.lede(formatPrice(featured?.priceCents ?? 0)))}</p>
+      <p class="lede">${escapeHtml(
+        messages().hero.lede(
+          formatPrice(featured?.priceCents ?? 0),
+          formatPrice(shoes?.priceCents ?? 0),
+        ),
+      )}</p>
       <a class="button" href="#catalogue">${escapeHtml(messages().hero.cta)}</a>
     </div>
     ${heroVisual}

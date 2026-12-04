@@ -1,10 +1,10 @@
 # PhytoShop
 
-Petite boutique en ligne, deux produits. **Phytopower**, une sucette bleue à 0,20 €, slogan « Le goût de la force ». **Phytoboomer**, un robot humanoïde à 499,99 €, slogan « Un robot au boulot, des grands-parents au repos ! ».
+Petite boutique en ligne, trois produits. **Phytopower**, une sucette bleue à 0,20 €, slogan « Le goût de la force ». **Phytoboomer**, un robot humanoïde à 499,99 €, slogan « Un robot au boulot, des grands-parents au repos ! ». **Phytovite**, des chaussures de sport bleues et blanches à 99,99 €, avec des ailes au talon, slogan « Phytovite va plus vite que l’ombre ».
 
 Le dépôt GitHub et le service Render s’appellent `phytoshop`. Le nom affiché de la boutique est PhytoShop.
 
-Le projet sert de base aux stagiaires : on le personnalise dans GitHub Codespaces, puis on le publie sur Render. Le site affiche un en-tête, les deux produits, une fiche chacun, un panier (ajout, retrait, quantité, total) enregistré dans le navigateur, et une étape de commande. Il n’y a pas de backend.
+Le projet sert de base aux stagiaires : on le personnalise dans GitHub Codespaces, puis on le publie sur Render. Le site affiche un en-tête, les trois produits, une fiche chacun, un panier (ajout, retrait, quantité, total) enregistré dans le navigateur, et une étape de commande. Il n’y a pas de backend.
 
 ## Pourquoi TypeScript sans framework
 
@@ -58,23 +58,23 @@ src/main.ts                       Clics, panier, navigation
 src/style.css                     Apparence
 ```
 
-Les adresses (`/`, `/produit/phytopower`, `/produit/phytoboomer`, `/panier`, `/commande`) sont gérées dans le navigateur. Au rafraîchissement, Render renvoie `index.html` (règle dans `render.yaml`).
+Les adresses (`/`, `/produit/phytopower`, `/produit/phytoboomer`, `/produit/phytovite`, `/panier`, `/commande`) sont gérées dans le navigateur. Au rafraîchissement, Render renvoie `index.html` (règle dans `render.yaml`).
 
 ## Changer les produits
 
-Ouvrez `src/data/products.ts`. Le tableau `products` contient Phytopower et Phytoboomer. Pour un produit de plus, copiez un bloc, collez-le à la suite, et changez `id`, textes, prix et image. La grille du catalogue s’adapte toute seule.
+Ouvrez `src/data/products.ts`. Le tableau `products` contient Phytopower, Phytoboomer et Phytovite. Pour un produit de plus, copiez un bloc, collez-le à la suite, et changez `id`, textes, prix et image. La grille du catalogue s’adapte toute seule.
 
 - `name`, `shortDescription`, `description` : textes affichés.
 - `priceCents` : prix en **centimes**. `20` = 0,20 €. `49999` = 499,99 €. On évite les nombres à virgule : 499,99 + 3 × 0,20 doit faire 500,59 €, pas un centime à côté.
-- `image` : chemin sous `public/`. Exemple : mettez `photo.jpg` dans `public/images/`, puis `image: '/images/photo.jpg'`. Phytopower et Phytoboomer sont servis en WebP (320, 640 et 1024 px) ; le PNG du même nom est le repli.
-- `id` : identifiant stable, sans espace (`phytopower`, `phytoboomer`). L’adresse de la fiche est `/produit/` + cet id.
-- `promo` : `null` désactive l’offre. Phytopower : `buy: 4`, `free: 1`. Phytoboomer : `percentOff: 20` et `giftName` (un cadeau par robot).
+- `image` : chemin sous `public/`. Exemple : mettez `photo.jpg` dans `public/images/`, puis `image: '/images/photo.jpg'`. Phytopower, Phytoboomer et Phytovite sont servis en WebP (320, 640 et 1024 px) ; le PNG du même nom est le repli.
+- `id` : identifiant stable, sans espace (`phytopower`, `phytoboomer`, `phytovite`). L’adresse de la fiche est `/produit/` + cet id.
+- `promo` : `null` désactive l’offre. Phytopower : `buy: 4`, `free: 1`. Phytoboomer : `percentOff: 20` et `giftName` (un cadeau par robot). Phytovite : `null`.
 
 ## Langues
 
 Le sélecteur **FR / EN / ES / 中文** est dans la navigation. Le français est la langue de départ. Le choix est enregistré dans le navigateur.
 
-Les textes affichés sont dans `src/i18n/fr.ts`, `en.ts`, `es.ts` et `zh.ts`. Les noms PhytoShop, Phytopower, Phytoboomer et le code Phytonoël10 ne se traduisent pas. Les prix restent en euros, avec la présentation de la langue choisie.
+Les textes affichés sont dans `src/i18n/fr.ts`, `en.ts`, `es.ts` et `zh.ts`. Les noms PhytoShop, Phytopower, Phytoboomer, Phytovite et le code Phytonoël10 ne se traduisent pas. Les prix restent en euros, avec la présentation de la langue choisie.
 
 ## Décor de Noël
 

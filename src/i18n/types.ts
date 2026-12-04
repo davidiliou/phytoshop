@@ -11,7 +11,7 @@ export interface Messages {
   footer: string;
   hero: {
     title: string;
-    lede: (price: string) => string;
+    lede: (lollipopPrice: string, shoePrice: string) => string;
     cta: string;
   };
   catalog: { title: string; empty: string };
@@ -29,8 +29,11 @@ export interface Messages {
     phytopowerLong: string;
     phytoboomerShort: string;
     phytoboomerLong: string;
+    phytoviteShort: string;
+    phytoviteLong: string;
     altPhytopower: string;
     altPhytoboomer: string;
+    altPhytovite: string;
   };
   promo: {
     badge: string;

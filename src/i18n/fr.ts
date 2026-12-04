@@ -11,8 +11,8 @@ export const fr: Messages = {
   footer: 'PhytoShop. Sans Payment Link Stripe, la commande reste simulée.',
   hero: {
     title: 'Le goût de la force',
-    lede: (price) =>
-      `Phytopower, la sucette à ${price}, et Phytoboomer, le robot qui laisse les grands-parents au repos.`,
+    lede: (lollipop, shoes) =>
+      `Phytopower à ${lollipop}, Phytoboomer pour les grands-parents, et les Phytovite à ${shoes} : elles vont plus vite que l’ombre.`,
     cta: 'Voir le catalogue',
   },
   catalog: {
@@ -35,10 +35,15 @@ export const fr: Messages = {
     phytoboomerShort: 'Un robot au boulot, des grands-parents au repos !',
     phytoboomerLong:
       'Phytoboomer a une allure humaine, un sourire large et aucune envie de râler. Il passe l’aspirateur, fait les courses et range la cuisine à la place des aînés. Son slogan : « Un robot au boulot, des grands-parents au repos ! ». Les grands-parents gardent le canapé, le thé et les histoires. Phytoboomer s’occupe du reste.',
+    phytoviteShort: 'Phytovite va plus vite que l’ombre',
+    phytoviteLong:
+      'Les Phytovite sont des chaussures de sport bleues et blanches, légères, avec le logo PhytoShop sur le côté et des ailes blanches au talon. Leur slogan : « Phytovite va plus vite que l’ombre ». On les lace, on pousse, et le sol n’a plus le temps de suivre.',
     altPhytopower:
       'Sucette bleue Phytopower dans son emballage, devant un lac de montagne et une cascade',
     altPhytoboomer:
       'Affiche Phytoboomer : robot humanoïde blanc et bleu qui aide une dame âgée, avec des scènes de déplacement, de repas et d’aide à la toilette',
+    altPhytovite:
+      'Paire de chaussures de sport Phytovite, bleues et blanches, avec le logo PhytoShop sur le côté et des ailes blanches au talon',
   },
   promo: {
     badge: 'BLACK FRIDAY',

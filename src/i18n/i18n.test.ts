@@ -21,6 +21,8 @@ describe('traductions', () => {
       expect(bag.nav.home.length).toBeGreaterThan(0);
       expect(bag.promo.badge.length).toBeGreaterThan(0);
       expect(bag.copy.phytoboomerShort.length).toBeGreaterThan(0);
+      expect(bag.copy.phytoviteShort).toContain('Phytovite');
+      expect(bag.hero.lede('0,20 €', '99,99 €')).toContain('Phytovite');
     }
   });
 });

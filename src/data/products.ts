@@ -3,7 +3,7 @@ import type { Product } from '../types';
 /**
  * Catalogue PhytoShop — le fichier à modifier en premier.
  *
- * Deux produits pour l’instant. Pour en ajouter un autre, copiez un bloc
+ * Trois produits pour l’instant. Pour en ajouter un autre, copiez un bloc
  * dans le tableau et changez l’id, le nom, le prix et l’image.
  *
  * - `priceCents` : prix en centimes (20 = 0,20 €, 49999 = 499,99 €).
@@ -14,6 +14,7 @@ import type { Product } from '../types';
  *   ou collez un Payment Link Stripe de test.
  * - `promo` : offre. `null` pour la couper.
  *   Sucette : `{ label, buy: 4, free: 1 }`. Robot : `{ label, percentOff: 20, giftName }`.
+ *   Phytovite : `null` (pas d’offre Black Friday).
  */
 export const products: Product[] = [
   {
@@ -37,6 +38,17 @@ export const products: Product[] = [
     image: '/images/phytoboomer.png',
     stripePaymentLink: '',
     promo: { label: 'BLACK FRIDAY', percentOff: 20, giftName: 'Slip de vieux' },
+  },
+  {
+    id: 'phytovite',
+    name: 'Phytovite',
+    shortDescription: 'Phytovite va plus vite que l’ombre',
+    description:
+      'Les Phytovite sont des chaussures de sport bleues et blanches, légères, avec le logo PhytoShop sur le côté et des ailes blanches au talon. Leur slogan : « Phytovite va plus vite que l’ombre ». On les lace, on pousse, et le sol n’a plus le temps de suivre.',
+    priceCents: 9999,
+    image: '/images/phytovite.png',
+    stripePaymentLink: '',
+    promo: null,
   },
 ];
 

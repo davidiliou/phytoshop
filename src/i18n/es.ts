@@ -11,8 +11,8 @@ export const es: Messages = {
   footer: 'PhytoShop. Sin un Payment Link de Stripe, el pedido sigue siendo simulado.',
   hero: {
     title: 'El sabor de la fuerza',
-    lede: (price) =>
-      `Phytopower, el caramelo a ${price}, y Phytoboomer, el robot que deja descansar a los abuelos.`,
+    lede: (lollipop, shoes) =>
+      `Phytopower a ${lollipop}, Phytoboomer para los abuelos, y las Phytovite a ${shoes}: corren más rápido que su sombra.`,
     cta: 'Ver el catálogo',
   },
   catalog: {
@@ -35,10 +35,15 @@ export const es: Messages = {
     phytoboomerShort: '¡Un robot a trabajar, los abuelos a descansar!',
     phytoboomerLong:
       'Phytoboomer tiene pinta humana, una sonrisa ancha y ninguna gana de quejarse. Pasa la aspiradora, hace la compra y ordena la cocina en lugar de las personas mayores. Su lema: «¡Un robot a trabajar, los abuelos a descansar!». Los abuelos se quedan el sofá, el té y las historias. Phytoboomer se ocupa del resto.',
+    phytoviteShort: 'Phytovite corre más rápido que su sombra',
+    phytoviteLong:
+      'Las Phytovite son unas zapatillas ligeras, azules y blancas, con el logo PhytoShop en el lateral y alas blancas en el talón. Su lema: «Phytovite corre más rápido que su sombra». Se atan, se empuja, y el suelo ya no da abasto.',
     altPhytopower:
       'Piruleta azul Phytopower en su envoltorio, ante un lago de montaña y una cascada',
     altPhytoboomer:
       'Cartel de Phytoboomer: robot humanoide blanco y azul que ayuda a una señora mayor, con escenas de paseo, comida y aseo',
+    altPhytovite:
+      'Par de zapatillas Phytovite azules y blancas, con el logo PhytoShop en el lateral y alas blancas en el talón',
   },
   promo: {
     badge: 'BLACK FRIDAY',
