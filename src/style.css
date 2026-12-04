@@ -214,6 +214,12 @@ picture {
   object-fit: cover;
   background: #d7ecff;
 }
+.photo-poster {
+  aspect-ratio: 1024 / 682;
+  object-fit: contain;
+  object-position: center;
+  background: #f4f8fc;
+}
 .detail picture {
   border-radius: 18px;
   overflow: hidden;

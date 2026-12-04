@@ -22,7 +22,7 @@ const ALT: Record<string, string> = {
   phytopower:
     'Sucette bleue Phytopower dans son emballage, devant un lac de montagne et une cascade',
   phytoboomer:
-    'Robot humanoïde souriant Phytoboomer qui passe l’aspirateur et porte un sac de courses',
+    'Affiche Phytoboomer : robot humanoïde blanc et bleu qui aide une dame âgée, avec des scènes de déplacement, de repas et d’aide à la toilette',
 };
 
 function image(product: Product, sizes: string, priority = false): string {
@@ -32,10 +32,13 @@ function image(product: Product, sizes: string, priority = false): string {
   const alt = escapeHtml(ALT[product.id] ?? product.name);
   const loading = priority ? 'eager' : 'lazy';
   const fetchPriority = priority ? ' fetchpriority="high"' : '';
-  if (product.id === 'phytopower' || product.id === 'phytoboomer') {
+  const poster = product.id === 'phytoboomer';
+  if (product.id === 'phytopower' || poster) {
+    const klass = poster ? 'photo photo-poster' : 'photo';
+    const height = poster ? 682 : 1024;
     return `<picture>
       <source type="image/webp" srcset="/images/${product.id}-320.webp 320w, /images/${product.id}-640.webp 640w, /images/${product.id}-1024.webp 1024w" sizes="${sizes}" />
-      <img class="photo" src="${escapeHtml(product.image)}" alt="${alt}" width="1024" height="1024" decoding="async" loading="${loading}"${fetchPriority} />
+      <img class="${klass}" src="${escapeHtml(product.image)}" alt="${alt}" width="1024" height="${height}" decoding="async" loading="${loading}"${fetchPriority} />
     </picture>`;
   }
   return `<img class="photo" src="${escapeHtml(product.image)}" alt="${alt}" decoding="async" loading="${loading}"${fetchPriority} />`;
