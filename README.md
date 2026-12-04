@@ -1,6 +1,6 @@
 # PhytoShop
 
-Petite boutique en ligne, quatre produits. **Phytopower**, une sucette bleue à 0,20 €, slogan « Le goût de la force ». **Phytoboomer**, un robot humanoïde à 499,99 €, slogan « Un robot au boulot, des grands-parents au repos ! ». **Phytovite**, des baskets blanches et bleues à 99,99 €, éclair jaune fluo et grandes ailes bleues et blanches, slogan « Phytovite va plus vite que l’ombre ». **Phytofresh**, un caleçon anti-transpirant bleu et jaune fluo à 8,99 €, slogan « Garde la fraîcheur, même dans le feu de l’action ».
+Petite boutique en ligne, quatre produits. **Phytopower**, une sucette bleue à 0,20 €, slogan « Le goût de la force ». **Phytoboomer**, un robot humanoïde à 499,99 €, slogan « Un robot au boulot, des grands-parents au repos ! ». **Phytovite**, des baskets blanches et bleues à 99,99 €, éclair jaune fluo et grandes ailes bleues et blanches, slogan « Phytovite va plus vite que l’ombre ». **Phytofresh**, un caleçon anti-transpirant bleu et jaune fluo à 14,99 €, slogan « Garde la fraîcheur, même dans le feu de l’action ».
 
 Le dépôt GitHub et le service Render s’appellent `phytoshop`. Le nom affiché de la boutique est PhytoShop.
 
@@ -68,7 +68,7 @@ Ouvrez `src/data/products.ts`. Le tableau `products` contient Phytopower, Phytob
 - `priceCents` : prix en **centimes**. `20` = 0,20 €. `49999` = 499,99 €. On évite les nombres à virgule : 499,99 + 3 × 0,20 doit faire 500,59 €, pas un centime à côté.
 - `image` : chemin sous `public/`. Exemple : mettez `photo.jpg` dans `public/images/`, puis `image: '/images/photo.jpg'`. Les quatre produits sont servis en WebP (320, 640 et 1024 px). Phytopower, Phytoboomer et Phytofresh ont un PNG de repli, Phytovite un JPG. La photo des Phytovite est affichée en entier (`object-fit: contain`) pour garder les ailes.
 - `id` : identifiant stable, sans espace (`phytopower`, `phytoboomer`, `phytovite`, `phytofresh`). L’adresse de la fiche est `/produit/` + cet id.
-- `promo` : `null` désactive l’offre. Phytopower : `buy: 4`, `free: 1`. Phytoboomer : `percentOff: 20` et `giftName` (un cadeau par robot). Phytovite : `percentOff: 20`, sans cadeau (99,99 € → 79,99 €). Phytofresh : `buy: 2`, `free: 1` (3 = 17,98 €, 6 = 35,96 €).
+- `promo` : `null` désactive l’offre. Phytopower : `buy: 4`, `free: 1`. Phytoboomer : `percentOff: 20` et `giftName` (un cadeau par robot). Phytovite : `percentOff: 20`, sans cadeau (99,99 € → 79,99 €). Phytofresh : `buy: 2`, `free: 1` (3 = 29,98 €, 6 = 59,96 €).
 
 Les avis sont dans `src/data/reviews.ts` (prénom, note, date, texte en quatre langues). Ce sont des avis fictifs : la fiche l’indique.
 

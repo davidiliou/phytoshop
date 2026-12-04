@@ -47,13 +47,13 @@ describe('code Phytonoël10', () => {
     expect(totalAfterCode(48078, code)).toBe(43270);
 
     const briefs = setQuantity(emptyCart(), 'phytofresh', 3);
-    expect(cartTotalCents(briefs, products)).toBe(1798);
-    expect(codeDiscountCents(1798, 10)).toBe(180);
-    expect(totalAfterCode(1798, code)).toBe(1618);
-    expect(formatPrice(1618).replace(/\s/g, ' ')).toBe('16,18 €');
+    expect(cartTotalCents(briefs, products)).toBe(2998);
+    expect(codeDiscountCents(2998, 10)).toBe(300);
+    expect(totalAfterCode(2998, code)).toBe(2698);
+    expect(formatPrice(2698).replace(/\s/g, ' ')).toBe('26,98 €');
     const six = setQuantity(emptyCart(), 'phytofresh', 6);
-    expect(cartTotalCents(six, products)).toBe(3596);
-    expect(totalAfterCode(3596, code)).toBe(3236);
-    expect(formatPrice(3236).replace(/\s/g, ' ')).toBe('32,36 €');
+    expect(cartTotalCents(six, products)).toBe(5996);
+    expect(totalAfterCode(5996, code)).toBe(5396);
+    expect(formatPrice(5396).replace(/\s/g, ' ')).toBe('53,96 €');
   });
 });

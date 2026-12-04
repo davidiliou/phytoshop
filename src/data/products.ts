@@ -56,8 +56,8 @@ export const products: Product[] = [
     name: 'Phytofresh',
     shortDescription: 'Garde la fraîcheur, même dans le feu de l’action',
     description:
-      'Phytofresh est un caleçon boxer anti-transpirant, bleu et jaune fluo, avec PHYTOFRESH écrit sur la ceinture. Son slogan : « Garde la fraîcheur, même dans le feu de l’action ». Il reste sec quand l’effort monte. Vendu à l’unité, 8,99 €.',
-    priceCents: 899,
+      'Phytofresh est un caleçon boxer anti-transpirant, bleu et jaune fluo, avec PHYTOFRESH écrit sur la ceinture. Son slogan : « Garde la fraîcheur, même dans le feu de l’action ». Il reste sec quand l’effort monte. Vendu à l’unité, 14,99 €.',
+    priceCents: 1499,
     image: '/images/phytofresh.png',
     stripePaymentLink: '',
     promo: { label: 'BLACK FRIDAY', buy: 2, free: 1 },
