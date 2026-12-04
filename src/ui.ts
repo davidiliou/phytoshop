@@ -1,0 +1,300 @@
+import { cartCount, cartTotalCents } from './cart';
+import { isConfiguredStripeLink, planCheckout } from './checkout';
+import { escapeHtml, formatPrice } from './format';
+import { productPath } from './router';
+import type { CartLine, CheckoutDraft, Order, Product, Route } from './types';
+
+export interface DisplayLine {
+  product: Product;
+  quantity: number;
+  lineCents: number;
+}
+
+export function displayLines(cart: CartLine[], catalog: Product[]): DisplayLine[] {
+  return cart.flatMap((line) => {
+    const product = catalog.find((item) => item.id === line.productId);
+    if (!product) return [];
+    return [{ product, quantity: line.quantity, lineCents: product.priceCents * line.quantity }];
+  });
+}
+
+function image(product: Product): string {
+  if (!product.image) {
+    return `<div class="photo photo-empty">Image à remplacer</div>`;
+  }
+  return `<img class="photo" src="${escapeHtml(product.image)}" alt="${escapeHtml(`Illustration : ${product.name}`)}" />`;
+}
+
+function layout(options: {
+  route: Route;
+  count: number;
+  flash: string | null;
+  content: string;
+}): string {
+  const home = options.route.name === 'home' ? ' aria-current="page"' : '';
+  const cart = options.route.name === 'cart' ? ' aria-current="page"' : '';
+  const badge = options.count > 0 ? `<span class="badge">${options.count}</span>` : '';
+  const flash = options.flash
+    ? `<p class="flash" role="status">${escapeHtml(options.flash)}</p>`
+    : '';
+
+  return `<a class="skip" href="#contenu">Aller au contenu</a>
+<header class="site-header">
+  <a class="brand" href="/" data-nav>
+    <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
+      <path fill="currentColor" d="M16 3c.4 6 2.2 9.2 7 12-4.8 2.8-6.6 6-7 12-.4-6-2.2-9.2-7-12 4.8-2.8 6.6-6 7-12Z"/>
+    </svg>
+    <span>PhytoShop</span>
+  </a>
+  <nav class="nav" aria-label="Navigation principale">
+    <a href="/" data-nav${home}>Accueil</a>
+    <a class="cart-link" href="/panier" data-nav${cart}>Panier ${badge}</a>
+  </nav>
+</header>
+${flash}
+<main id="contenu">${options.content}</main>
+<footer class="site-footer">
+  <p>PhytoShop — deux plantes, un panier, une commande. Sans Payment Link Stripe, la commande reste simulée.</p>
+</footer>`;
+}
+
+function homePage(catalog: Product[]): string {
+  const cards = catalog
+    .map(
+      (product) => `<article class="card">
+        <a href="${productPath(product.id)}" data-nav>${image(product)}</a>
+        <div class="card-body">
+          <h3><a href="${productPath(product.id)}" data-nav>${escapeHtml(product.name)}</a></h3>
+          <p>${escapeHtml(product.shortDescription)}</p>
+          <p class="price">${formatPrice(product.priceCents)}</p>
+          <div class="card-actions">
+            <a class="button button-ghost" href="${productPath(product.id)}" data-nav>Voir la fiche</a>
+            <button type="button" class="button" data-action="add" data-product-id="${escapeHtml(product.id)}">Ajouter</button>
+          </div>
+        </div>
+      </article>`,
+    )
+    .join('');
+
+  return `<section class="hero">
+    <div>
+      <p class="eyebrow">Boutique botanique</p>
+      <h1>Deux plantes, choisies simplement</h1>
+      <p class="lede">Un catalogue court, des prix en euros, un panier qui reste sur cet appareil. De quoi apprendre à faire vivre une petite boutique.</p>
+      <a class="button" href="#catalogue">Voir les plantes</a>
+    </div>
+    <div class="hero-panel" aria-hidden="true">
+      <img src="/images/monstera.svg" alt="" />
+    </div>
+  </section>
+  <section id="catalogue" class="catalog">
+    <h2>Le catalogue</h2>
+    <div class="grid">${cards}</div>
+  </section>`;
+}
+
+function productPage(product: Product): string {
+  const stripe = isConfiguredStripeLink(product.stripePaymentLink)
+    ? `<a class="button button-ghost" href="${escapeHtml(product.stripePaymentLink.trim())}" target="_blank" rel="noopener noreferrer">Payer sur Stripe (test)</a>`
+    : '';
+  return `<article class="detail">
+    <a class="back" href="/" data-nav>← Retour au catalogue</a>
+    ${image(product)}
+    <div>
+      <h1>${escapeHtml(product.name)}</h1>
+      <p class="price price-lg">${formatPrice(product.priceCents)}</p>
+      <p class="description">${escapeHtml(product.description)}</p>
+      <form class="buy" data-form="add-to-cart">
+        <input type="hidden" name="productId" value="${escapeHtml(product.id)}" />
+        <label>Quantité
+          <input name="quantity" type="number" min="1" max="99" value="1" />
+        </label>
+        <button class="button" type="submit">Ajouter au panier</button>
+        ${stripe}
+      </form>
+    </div>
+  </article>`;
+}
+
+function cartPage(lines: DisplayLine[], total: number): string {
+  if (lines.length === 0) {
+    return `<section class="panel">
+      <h1>Votre panier</h1>
+      <p>Il est vide pour le moment.</p>
+      <a class="button" href="/" data-nav>Voir les plantes</a>
+    </section>`;
+  }
+  const rows = lines
+    .map(
+      (line) => `<li class="cart-row">
+        ${image(line.product)}
+        <div>
+          <h2><a href="${productPath(line.product.id)}" data-nav>${escapeHtml(line.product.name)}</a></h2>
+          <p>${formatPrice(line.product.priceCents)} l’unité</p>
+          <div class="qty">
+            <button type="button" data-action="dec" data-product-id="${escapeHtml(line.product.id)}" aria-label="Diminuer la quantité">−</button>
+            <span>${line.quantity}</span>
+            <button type="button" data-action="inc" data-product-id="${escapeHtml(line.product.id)}" aria-label="Augmenter la quantité">+</button>
+          </div>
+        </div>
+        <div class="cart-side">
+          <p class="price">${formatPrice(line.lineCents)}</p>
+          <button type="button" class="text-button" data-action="remove" data-product-id="${escapeHtml(line.product.id)}">Retirer</button>
+        </div>
+      </li>`,
+    )
+    .join('');
+
+  return `<section class="panel">
+    <h1>Votre panier</h1>
+    <ul class="cart-list">${rows}</ul>
+    <p class="total"><span>Total</span> <strong>${formatPrice(total)}</strong></p>
+    <div class="card-actions">
+      <a class="button button-ghost" href="/" data-nav>Continuer</a>
+      <a class="button" href="/commande" data-nav>Passer à la commande</a>
+    </div>
+  </section>`;
+}
+
+function checkoutPage(lines: DisplayLine[], total: number, draft: CheckoutDraft): string {
+  if (lines.length === 0) {
+    return `<section class="panel">
+      <h1>Commande</h1>
+      <p>Votre panier est vide.</p>
+      <a class="button" href="/" data-nav>Voir les plantes</a>
+    </section>`;
+  }
+
+  const plan = planCheckout(
+    lines.map((line) => ({
+      productId: line.product.id,
+      name: line.product.name,
+      stripePaymentLink: line.product.stripePaymentLink,
+    })),
+  );
+
+  const summary = lines
+    .map(
+      (line) =>
+        `<li><span>${escapeHtml(line.product.name)} × ${line.quantity}</span><span>${formatPrice(line.lineCents)}</span></li>`,
+    )
+    .join('');
+
+  const stripeButtons = plan.payable
+    .map(
+      (item) =>
+        `<a class="button" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">Payer « ${escapeHtml(item.name)} » sur Stripe (mode test)</a>`,
+    )
+    .join('');
+
+  const stripeNote =
+    plan.payable.length > 0
+      ? `<p class="note">Chaque lien Stripe ouvre le paiement de cet article. La quantité du lien se règle dans le tableau de bord Stripe. La commande simulée, elle, reprend les quantités du panier.</p>`
+      : '';
+
+  const simulated =
+    plan.mode === 'simulee'
+      ? `<p class="note">Payment Link non configuré pour : ${escapeHtml(plan.missingLinkNames.join(', '))}. Aucun paiement n’est envoyé.</p>
+         <button class="button" type="submit">Confirmer la commande simulée</button>`
+      : `<button class="button button-ghost" type="submit">Enregistrer une commande simulée</button>`;
+
+  const field = (id: 'name' | 'email', label: string, type: string) => {
+    const error = draft.errors[id];
+    return `<label>${label}
+      <input name="${id}" type="${type}" value="${escapeHtml(draft[id])}" ${error ? 'aria-invalid="true"' : ''} />
+    </label>${error ? `<p class="error">${escapeHtml(error)}</p>` : ''}`;
+  };
+
+  return `<section class="checkout">
+    <form class="panel" data-form="checkout">
+      <h1>Commande</h1>
+      ${field('name', 'Nom', 'text')}
+      ${field('email', 'E-mail', 'email')}
+      ${plan.mode === 'stripe' ? `${stripeButtons}${stripeNote}${simulated}` : `${simulated}${stripeButtons}${stripeNote}`}
+    </form>
+    <aside class="panel">
+      <h2>Récapitulatif</h2>
+      <ul class="summary">${summary}</ul>
+      <p class="total"><span>Total</span> <strong>${formatPrice(total)}</strong></p>
+    </aside>
+  </section>`;
+}
+
+function confirmationPage(order: Order | null): string {
+  if (!order) {
+    return `<section class="panel">
+      <h1>Confirmation</h1>
+      <p>Aucune commande simulée à afficher dans cet onglet.</p>
+      <a class="button" href="/" data-nav>Retour à l’accueil</a>
+    </section>`;
+  }
+  const rows = order.lines
+    .map(
+      (line) =>
+        `<li><span>${escapeHtml(line.name)} × ${line.quantity}</span><span>${formatPrice(line.unitPriceCents * line.quantity)}</span></li>`,
+    )
+    .join('');
+  return `<section class="panel confirm">
+    <p class="eyebrow">Commande simulée</p>
+    <h1>Merci ${escapeHtml(order.customerName)}</h1>
+    <p>Référence <strong>${escapeHtml(order.id)}</strong>. Aucun paiement n’a été effectué : ceci est une confirmation de démonstration, envoyée à ${escapeHtml(order.email)} uniquement à l’écran.</p>
+    <ul class="summary">${rows}</ul>
+    <p class="total"><span>Total</span> <strong>${formatPrice(order.totalCents)}</strong></p>
+    <a class="button" href="/" data-nav>Retour à l’accueil</a>
+  </section>`;
+}
+
+function notFoundPage(): string {
+  return `<section class="panel">
+    <h1>Page introuvable</h1>
+    <p>Cette adresse ne correspond à aucune page de la boutique.</p>
+    <a class="button" href="/" data-nav>Retour à l’accueil</a>
+  </section>`;
+}
+
+export function pageTitle(route: Route, catalog: Product[]): string {
+  if (route.name === 'product') {
+    const product = catalog.find((item) => item.id === route.id);
+    return product ? `${product.name} — PhytoShop` : 'Plante introuvable — PhytoShop';
+  }
+  const titles: Record<Exclude<Route['name'], 'product'>, string> = {
+    home: 'PhytoShop — Plantes d’intérieur',
+    cart: 'Panier — PhytoShop',
+    checkout: 'Commande — PhytoShop',
+    confirmation: 'Commande simulée — PhytoShop',
+    'not-found': 'Page introuvable — PhytoShop',
+  };
+  return titles[route.name];
+}
+
+export function renderPage(options: {
+  route: Route;
+  catalog: Product[];
+  cart: CartLine[];
+  flash: string | null;
+  draft: CheckoutDraft;
+  order: Order | null;
+}): string {
+  const route = options.route;
+  const lines = displayLines(options.cart, options.catalog);
+  const total = cartTotalCents(options.cart, options.catalog);
+  let content = notFoundPage();
+
+  if (route.name === 'home') content = homePage(options.catalog);
+  if (route.name === 'product') {
+    const product = options.catalog.find((item) => item.id === route.id);
+    content = product
+      ? productPage(product)
+      : `<section class="panel"><h1>Plante introuvable</h1><p>Cette fiche n’existe pas dans le catalogue.</p><a class="button" href="/" data-nav>Retour à l’accueil</a></section>`;
+  }
+  if (route.name === 'cart') content = cartPage(lines, total);
+  if (route.name === 'checkout') content = checkoutPage(lines, total, options.draft);
+  if (route.name === 'confirmation') content = confirmationPage(options.order);
+
+  return layout({
+    route,
+    count: cartCount(options.cart),
+    flash: options.flash,
+    content,
+  });
+}

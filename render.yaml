@@ -1,0 +1,17 @@
+# Blueprint Render : site statique PhytoShop.
+# Tableau de bord : New > Blueprint, puis connecter ce dépôt GitHub.
+services:
+  - type: web
+    name: phytoshop
+    runtime: static
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: NODE_VERSION
+        value: '22'
+    routes:
+      # Les routes du site (fiche, panier, commande) sont gérées dans le navigateur.
+      # Sans fichier correspondant, Render renvoie index.html.
+      - type: rewrite
+        source: /*
+        destination: /index.html
