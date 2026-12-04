@@ -469,6 +469,9 @@ main {
 .review p {
   margin: 0.35rem 0 0;
 }
+.reviews .button {
+  margin-top: 0.85rem;
+}
 .reviews-note {
   margin: 0.85rem 0 0;
   color: var(--muted);

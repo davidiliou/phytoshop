@@ -33,6 +33,7 @@ export const fr: Messages = {
     title: 'Avis',
     summary: (score, count) => `${score} · ${count} avis`,
     stars: (rating) => `${rating} sur 5`,
+    more: 'Voir plus d’avis',
     disclaimer: 'Avis fictifs de démonstration',
   },
   copy: {

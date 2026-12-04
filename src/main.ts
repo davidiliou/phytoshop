@@ -113,6 +113,13 @@ document.addEventListener('click', (event) => {
     return;
   }
 
+  if (action === 'more-reviews') {
+    const section = control.closest('.reviews');
+    section?.querySelectorAll('.review[hidden]').forEach((item) => item.removeAttribute('hidden'));
+    control.remove();
+    return;
+  }
+
   if (action === 'remove-code') {
     appliedCode = null;
     savePromoCode(null);

@@ -239,10 +239,11 @@ function reviewsBlock(productId: string): string {
   if (list.length === 0) return '';
   const text = messages();
   const locale = getLocale();
-  const items = [...list]
-    .sort((a, b) => (a.date < b.date ? 1 : -1))
-    .map((review) => {
-      return `<li class="review">
+  const sorted = [...list].sort((a, b) => (a.date < b.date ? 1 : -1));
+  const items = sorted
+    .map((review, index) => {
+      const hidden = index >= 5 ? ' hidden' : '';
+      return `<li class="review"${hidden}>
         <div class="review-meta">
           <strong>${escapeHtml(review.author)}</strong>
           <span class="stars" role="img" aria-label="${escapeHtml(text.reviews.stars(review.rating))}">${starGlyphs(review.rating)}</span>
@@ -252,10 +253,15 @@ function reviewsBlock(productId: string): string {
       </li>`;
     })
     .join('');
+  const more =
+    sorted.length > 5
+      ? `<button type="button" class="button button-ghost" data-action="more-reviews">${escapeHtml(text.reviews.more)}</button>`
+      : '';
   return `<section class="reviews">
     <h2>${escapeHtml(text.reviews.title)}</h2>
     ${ratingSummary(productId)}
     <ul class="review-list">${items}</ul>
+    ${more}
     <p class="reviews-note">${escapeHtml(text.reviews.disclaimer)}</p>
   </section>`;
 }

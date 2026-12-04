@@ -30,6 +30,7 @@ export const zh: Messages = {
     title: '评价',
     summary: (score, count) => `${score} · ${count} 条评价`,
     stars: (rating) => `${rating}/5 星`,
+    more: '查看更多评价',
     disclaimer: '演示用虚构评价',
   },
   copy: {

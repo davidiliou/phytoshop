@@ -29,6 +29,7 @@ export interface Messages {
     title: string;
     summary: (score: string, count: number) => string;
     stars: (rating: number) => string;
+    more: string;
     disclaimer: string;
   };
   copy: {

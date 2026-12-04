@@ -33,6 +33,7 @@ export const es: Messages = {
     title: 'Opiniones',
     summary: (score, count) => `${score} · ${count} ${count > 1 ? 'opiniones' : 'opinión'}`,
     stars: (rating) => `${rating} de 5`,
+    more: 'Ver más opiniones',
     disclaimer: 'Opiniones ficticias de demostración',
   },
   copy: {

@@ -33,6 +33,7 @@ export const en: Messages = {
     title: 'Reviews',
     summary: (score, count) => `${score} · ${count} review${count > 1 ? 's' : ''}`,
     stars: (rating) => `${rating} out of 5`,
+    more: 'See more reviews',
     disclaimer: 'Fictional demo reviews',
   },
   copy: {
