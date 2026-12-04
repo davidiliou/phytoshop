@@ -105,6 +105,7 @@ function layout(options: {
   const text = messages();
   const home = options.route.name === 'home' ? ' aria-current="page"' : '';
   const cart = options.route.name === 'cart' ? ' aria-current="page"' : '';
+  const bestsellers = options.route.name === 'bestsellers' ? ' aria-current="page"' : '';
   const codes = options.route.name === 'codes' ? ' aria-current="page"' : '';
   const badge = options.count > 0 ? `<span class="badge">${options.count}</span>` : '';
   const flash = options.flash
@@ -124,6 +125,7 @@ function layout(options: {
   <nav class="nav" aria-label="${escapeHtml(text.nav.language)}">
     <a href="/" data-nav${home}>${escapeHtml(text.nav.home)}</a>
     <a class="cart-link" href="/panier" data-nav${cart}>${escapeHtml(text.nav.cart)} ${badge}</a>
+    <a href="/meilleures-ventes" data-nav${bestsellers}>${escapeHtml(text.nav.bestsellers)}</a>
     <a href="/codes-reduction" data-nav${codes}>${escapeHtml(text.nav.codes)}</a>
     <div class="lang" role="group" aria-label="${escapeHtml(text.nav.language)}">
       ${lang('fr', 'FR')}${lang('en', 'EN')}${lang('es', 'ES')}${lang('zh', '中文')}
@@ -250,10 +252,8 @@ function priceHtml(product: Product, large = false): string {
   return `<p class="${klass}"><s class="old-price">${formatPrice(product.priceCents)}</s> ${formatPrice(sale)}</p>`;
 }
 
-function homePage(catalog: Product[]): string {
-  const cards = catalog
-    .map(
-      (product) => `<article class="card">
+function productCard(product: Product): string {
+  return `<article class="card">
         <div class="media">
           <a href="${productPath(product.id)}" data-nav>${image(product, '(min-width: 760px) 420px, 92vw')}</a>
           ${promoRibbon(product)}
@@ -269,9 +269,11 @@ function homePage(catalog: Product[]): string {
             <button type="button" class="button" data-action="add" data-product-id="${escapeHtml(product.id)}">${escapeHtml(messages().card.add)}</button>
           </div>
         </div>
-      </article>`,
-    )
-    .join('');
+      </article>`;
+}
+
+function homePage(catalog: Product[]): string {
+  const cards = catalog.map((product) => productCard(product)).join('');
 
   const featured = catalog[0];
   const shoes = catalog.find((product) => product.id === 'phytovite');
@@ -327,6 +329,17 @@ function productPage(product: Product): string {
     </div>
     ${reviewsBlock(product.id)}
   </article>`;
+}
+
+function bestsellersPage(catalog: Product[]): string {
+  const picks = ['phytopower', 'phytoboomer']
+    .map((id) => catalog.find((product) => product.id === id))
+    .filter((product): product is Product => Boolean(product));
+  const cards = picks.map((product) => productCard(product)).join('');
+  return `<section class="catalog">
+    <h1>${escapeHtml(messages().nav.bestsellers)}</h1>
+    <div class="grid">${cards}</div>
+  </section>`;
 }
 
 function codesPage(): string {
@@ -540,6 +553,7 @@ export function pageTitle(route: Route, catalog: Product[]): string {
   const titles: Record<Exclude<Route['name'], 'product'>, string> = {
     home: 'PhytoShop',
     cart: text.titles.cart,
+    bestsellers: text.titles.bestsellers,
     codes: text.titles.codes,
     checkout: text.titles.checkout,
     confirmation: text.titles.confirmation,
@@ -576,6 +590,7 @@ export function renderPage(options: {
       ? productPage(product)
       : `<section class="panel"><h1>${escapeHtml(messages().product.missingTitle)}</h1><p>${escapeHtml(messages().product.missingBody)}</p><a class="button" href="/" data-nav>${escapeHtml(messages().confirm.back)}</a></section>`;
   }
+  if (route.name === 'bestsellers') content = bestsellersPage(options.catalog);
   if (route.name === 'codes') content = codesPage();
   if (route.name === 'cart')
     content = cartPage(lines, summary, { error: options.codeError, draft: options.codeDraft });

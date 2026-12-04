@@ -5,6 +5,7 @@ export const es: Messages = {
     skip: 'Ir al contenido',
     home: 'Inicio',
     cart: 'Cesta',
+    bestsellers: 'Los más vendidos',
     codes: 'Códigos de descuento',
     language: 'Idioma',
   },
@@ -138,6 +139,7 @@ export const es: Messages = {
   titles: {
     cart: 'Cesta — PhytoShop',
     codes: 'Códigos de descuento — PhytoShop',
+    bestsellers: 'Los más vendidos — PhytoShop',
     checkout: 'Pedido — PhytoShop',
     confirmation: 'Pedido simulado — PhytoShop',
     notFound: 'Página no encontrada — PhytoShop',

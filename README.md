@@ -58,7 +58,7 @@ src/main.ts                       Clics, panier, navigation
 src/style.css                     Apparence
 ```
 
-Les adresses (`/`, `/produit/phytopower`, `/produit/phytoboomer`, `/produit/phytovite`, `/produit/phytofresh`, `/panier`, `/commande`) sont gérées dans le navigateur. Au rafraîchissement, Render renvoie `index.html` (règle dans `render.yaml`).
+Les adresses (`/`, `/produit/phytopower`, `/produit/phytoboomer`, `/produit/phytovite`, `/produit/phytofresh`, `/meilleures-ventes`, `/panier`, `/commande`) sont gérées dans le navigateur. Au rafraîchissement, Render renvoie `index.html` (règle dans `render.yaml`).
 
 ## Changer les produits
 

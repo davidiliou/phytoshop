@@ -5,6 +5,7 @@ export const en: Messages = {
     skip: 'Skip to content',
     home: 'Home',
     cart: 'Cart',
+    bestsellers: 'Best sellers',
     codes: 'Discount codes',
     language: 'Language',
   },
@@ -135,6 +136,7 @@ export const en: Messages = {
   titles: {
     cart: 'Cart — PhytoShop',
     codes: 'Discount codes — PhytoShop',
+    bestsellers: 'Best sellers — PhytoShop',
     checkout: 'Checkout — PhytoShop',
     confirmation: 'Simulated order — PhytoShop',
     notFound: 'Page not found — PhytoShop',

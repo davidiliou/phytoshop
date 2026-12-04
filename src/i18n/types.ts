@@ -5,6 +5,7 @@ export interface Messages {
     skip: string;
     home: string;
     cart: string;
+    bestsellers: string;
     codes: string;
     language: string;
   };
@@ -116,6 +117,7 @@ export interface Messages {
   titles: {
     cart: string;
     codes: string;
+    bestsellers: string;
     checkout: string;
     confirmation: string;
     notFound: string;

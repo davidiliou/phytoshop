@@ -76,6 +76,7 @@ export type Route =
   | { name: 'product'; id: string }
   | { name: 'cart' }
   | { name: 'codes' }
+  | { name: 'bestsellers' }
   | { name: 'checkout' }
   | { name: 'confirmation' }
   | { name: 'not-found' };

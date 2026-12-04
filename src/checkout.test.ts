@@ -53,6 +53,7 @@ describe('paiement et commande', () => {
     expect(parseRoute('/')).toEqual({ name: 'home' });
     expect(parseRoute('/produit/phytopower')).toEqual({ name: 'product', id: 'phytopower' });
     expect(parseRoute('/panier/')).toEqual({ name: 'cart' });
+    expect(parseRoute('/meilleures-ventes')).toEqual({ name: 'bestsellers' });
     expect(parseRoute('/codes-reduction')).toEqual({ name: 'codes' });
     expect(parseRoute('/commande')).toEqual({ name: 'checkout' });
     expect(parseRoute('/commande/confirmation')).toEqual({ name: 'confirmation' });

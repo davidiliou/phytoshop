@@ -5,6 +5,7 @@ export const zh: Messages = {
     skip: '跳到正文',
     home: '首页',
     cart: '购物车',
+    bestsellers: '畅销商品',
     codes: '优惠码',
     language: '语言',
   },
@@ -123,6 +124,7 @@ export const zh: Messages = {
   titles: {
     cart: '购物车 — PhytoShop',
     codes: '优惠码 — PhytoShop',
+    bestsellers: '畅销商品 — PhytoShop',
     checkout: '结算 — PhytoShop',
     confirmation: '模拟订单 — PhytoShop',
     notFound: '找不到页面 — PhytoShop',
