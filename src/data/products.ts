@@ -9,8 +9,8 @@ import type { Product } from '../types';
  *
  * - `priceCents` : prix en centimes (20 = 0,20 €).
  * - `image` : fichier dans `public/` (ex. `/images/phytopower.png`).
- *   Pour Phytopower, cette image sert aux vignettes, au panier et au repli
- *   si la 3D ne peut pas s’afficher. Le hero et la fiche chargent three.js.
+ *   Phytopower a aussi des WebP plus légers (`phytopower-320.webp`,
+ *   `640` et `1024`) ; le PNG sert de repli.
  * - `stripePaymentLink` : laissez `''` pour la commande simulée,
  *   ou collez un Payment Link Stripe de test.
  */

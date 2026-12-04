@@ -18,20 +18,23 @@ export function displayLines(cart: CartLine[], catalog: Product[]): DisplayLine[
   });
 }
 
-function image(product: Product): string {
+const PHYTOPOWER_ALT =
+  'Sucette bleue Phytopower dans son emballage, devant un lac de montagne et une cascade';
+
+function image(product: Product, sizes: string, priority = false): string {
   if (!product.image) {
     return `<div class="photo photo-empty">Image à remplacer</div>`;
   }
-  return `<img class="photo" src="${escapeHtml(product.image)}" alt="${escapeHtml(product.name)}" />`;
-}
-
-/** Hero et fiche de Phytopower : modèle 3D, avec l’image du catalogue en repli. */
-function lollipopStage(product: Product, interactive: boolean): string {
-  const hint = interactive ? `<p class="lollipop-hint">Glissez pour faire tourner</p>` : '';
-  return `<div class="lollipop-stage" data-lollipop data-interactive="${interactive ? 'true' : 'false'}" ${interactive ? 'tabindex="0"' : ''} aria-label="${escapeHtml(interactive ? 'Phytopower, sucette bleue. Glissez pour faire tourner.' : 'Phytopower, sucette bleue')}">
-    <img class="lollipop-fallback" src="${escapeHtml(product.image)}" alt="" />
-    ${hint}
-  </div>`;
+  const alt = escapeHtml(product.id === 'phytopower' ? PHYTOPOWER_ALT : product.name);
+  const loading = priority ? 'eager' : 'lazy';
+  const fetchPriority = priority ? ' fetchpriority="high"' : '';
+  if (product.id === 'phytopower') {
+    return `<picture>
+      <source type="image/webp" srcset="/images/phytopower-320.webp 320w, /images/phytopower-640.webp 640w, /images/phytopower-1024.webp 1024w" sizes="${sizes}" />
+      <img class="photo" src="/images/phytopower.png" alt="${alt}" width="1024" height="1024" decoding="async" loading="${loading}"${fetchPriority} />
+    </picture>`;
+  }
+  return `<img class="photo" src="${escapeHtml(product.image)}" alt="${alt}" decoding="async" loading="${loading}"${fetchPriority} />`;
 }
 
 function layout(options: {
@@ -73,7 +76,7 @@ function homePage(catalog: Product[]): string {
   const cards = catalog
     .map(
       (product) => `<article class="card">
-        <a href="${productPath(product.id)}" data-nav>${image(product)}</a>
+        <a href="${productPath(product.id)}" data-nav>${image(product, '(min-width: 760px) 420px, 92vw')}</a>
         <div class="card-body">
           <h3><a href="${productPath(product.id)}" data-nav>${escapeHtml(product.name)}</a></h3>
           <p>${escapeHtml(product.shortDescription)}</p>
@@ -88,12 +91,9 @@ function homePage(catalog: Product[]): string {
     .join('');
 
   const featured = catalog[0];
-  const heroVisual =
-    featured?.id === 'phytopower'
-      ? `<div class="hero-panel">${lollipopStage(featured, false)}</div>`
-      : featured
-        ? `<div class="hero-panel">${image(featured)}</div>`
-        : '';
+  const heroVisual = featured
+    ? `<div class="hero-panel">${image(featured, '(min-width: 760px) 420px, 92vw', true)}</div>`
+    : '';
   const gridClass = catalog.length === 1 ? 'grid grid-single' : 'grid';
 
   return `<section class="hero">
@@ -115,7 +115,7 @@ function productPage(product: Product): string {
   const stripe = isConfiguredStripeLink(product.stripePaymentLink)
     ? `<a class="button button-ghost" href="${escapeHtml(product.stripePaymentLink.trim())}" target="_blank" rel="noopener noreferrer">Payer sur Stripe (test)</a>`
     : '';
-  const visual = product.id === 'phytopower' ? lollipopStage(product, true) : image(product);
+  const visual = image(product, '(min-width: 760px) 480px, 92vw', true);
   return `<article class="detail">
     <a class="back" href="/" data-nav>← Retour au catalogue</a>
     ${visual}
@@ -146,7 +146,7 @@ function cartPage(lines: DisplayLine[], total: number): string {
   const rows = lines
     .map(
       (line) => `<li class="cart-row">
-        ${image(line.product)}
+        ${image(line.product, '120px')}
         <div>
           <h2><a href="${productPath(line.product.id)}" data-nav>${escapeHtml(line.product.name)}</a></h2>
           <p>${formatPrice(line.product.priceCents)} l’unité</p>
