@@ -1,7 +1,7 @@
-const euro = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' });
+import { localeTag } from './i18n';
 
-export function formatPrice(cents: number): string {
-  return euro.format(cents / 100);
+export function formatPrice(cents: number, locale = localeTag()): string {
+  return new Intl.NumberFormat(locale, { style: 'currency', currency: 'EUR' }).format(cents / 100);
 }
 
 export function escapeHtml(value: string): string {

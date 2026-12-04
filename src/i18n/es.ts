@@ -1,0 +1,126 @@
+import type { Messages } from './types';
+
+export const es: Messages = {
+  nav: {
+    skip: 'Ir al contenido',
+    home: 'Inicio',
+    cart: 'Cesta',
+    codes: 'Códigos de descuento',
+    language: 'Idioma',
+  },
+  footer: 'PhytoShop. Sin un Payment Link de Stripe, el pedido sigue siendo simulado.',
+  hero: {
+    title: 'El sabor de la fuerza',
+    lede: (price) =>
+      `Phytopower, el caramelo a ${price}, y Phytoboomer, el robot que deja descansar a los abuelos.`,
+    cta: 'Ver el catálogo',
+  },
+  catalog: {
+    title: 'El catálogo',
+    empty: 'El catálogo está vacío. Añada un producto en src/data/products.ts.',
+  },
+  card: { details: 'Ver la ficha', add: 'Añadir' },
+  product: {
+    back: '← Volver al catálogo',
+    quantity: 'Cantidad',
+    add: 'Añadir a la cesta',
+    missingTitle: 'Producto no encontrado',
+    missingBody: 'Esta ficha no está en el catálogo.',
+    payStripe: (name) => `Pagar «${name}» en Stripe (modo prueba)`,
+  },
+  copy: {
+    phytopowerShort: 'Piruleta azul. El sabor de la fuerza: ayuda a recuperar la energía.',
+    phytopowerLong:
+      'Phytopower es una piruleta azul y redonda, con palo. Su lema: «El sabor de la fuerza». Se guarda para una pausa corta: el sabor dulce ayuda a recuperar la energía. Se vende por unidades.',
+    phytoboomerShort: '¡Un robot a trabajar, los abuelos a descansar!',
+    phytoboomerLong:
+      'Phytoboomer tiene pinta humana, una sonrisa ancha y ninguna gana de quejarse. Pasa la aspiradora, hace la compra y ordena la cocina en lugar de las personas mayores. Su lema: «¡Un robot a trabajar, los abuelos a descansar!». Los abuelos se quedan el sofá, el té y las historias. Phytoboomer se ocupa del resto.',
+    altPhytopower:
+      'Piruleta azul Phytopower en su envoltorio, ante un lago de montaña y una cascada',
+    altPhytoboomer:
+      'Cartel de Phytoboomer: robot humanoide blanco y azul que ayuda a una señora mayor, con escenas de paseo, comida y aseo',
+  },
+  promo: {
+    badge: 'BLACK FRIDAY',
+    buyGet: (buy, free) => `${buy} compradas, ${free} de regalo`,
+    percentGift: (percent) => `−${percent} % · unos calzoncillos de abuelo de regalo`,
+    addOneFree: 'Añada 1 más, va de regalo.',
+  },
+  cart: {
+    title: 'Su cesta',
+    empty: 'Está vacía por ahora.',
+    continue: 'Seguir',
+    checkout: 'Ir a pagar',
+    total: 'Total',
+    remove: 'Quitar',
+    decrease: 'Reducir la cantidad',
+    increase: 'Aumentar la cantidad',
+    perUnit: (price) => `${price} la unidad`,
+    perUnitSale: (oldPrice, sale) => `${oldPrice} ${sale} la unidad`,
+    percentDeal: (percent, amount) => `−${percent} % − ${amount}`,
+    freeLollipop: (count, amount) =>
+      count > 1 ? `${count} piruletas de regalo − ${amount}` : `1 piruleta de regalo − ${amount}`,
+    gift: (count, amount) => `×${count} Calzoncillos de abuelo de regalo — ${amount}`,
+    codeTitle: 'Código promocional',
+    codeLabel: 'Código promocional',
+    apply: 'Aplicar',
+    removeCode: 'Quitar el código',
+    codeApplied: (code, percent) => `Código ${code} aplicado (−${percent} %).`,
+    codeDiscount: (code, percent, amount) => `Código ${code} −${percent} % − ${amount}`,
+    invalidCode: 'Este código no es válido.',
+  },
+  codes: {
+    kicker: 'Navidad',
+    title: 'Códigos de descuento',
+    help: 'Introdúzcalo en la cesta. El descuento se aplica al total, después de las ofertas de Black Friday.',
+    copy: 'Copiar el código',
+    toCart: 'Ir a la cesta',
+  },
+  checkout: {
+    title: 'Pedido',
+    empty: 'Su cesta está vacía.',
+    summary: 'Resumen',
+    name: 'Nombre',
+    email: 'Correo electrónico',
+    stripeEach:
+      'Cada enlace de Stripe paga ese artículo. La cantidad ajustable se configura en el panel de Stripe. El pedido simulado usa las cantidades de la cesta.',
+    missingLinks: (names) => `Payment Link no configurado para: ${names}. No se envía ningún pago.`,
+    confirmSimulated: 'Confirmar el pedido simulado',
+    saveSimulated: 'Registrar un pedido simulado',
+    payOnStripe: (name) => `Pagar «${name}» en Stripe (modo prueba)`,
+  },
+  confirm: {
+    kicker: 'Pedido simulado',
+    missingTitle: 'Confirmación',
+    missingBody: 'No hay ningún pedido simulado en esta pestaña.',
+    thanks: (name) => `Gracias ${name}`,
+    body: (id, email) =>
+      `Referencia ${id}. No se ha cobrado nada: es una confirmación de demostración, solo en pantalla para ${email}.`,
+    back: 'Volver al inicio',
+  },
+  notFound: {
+    title: 'Página no encontrada',
+    body: 'Esta dirección no corresponde a ninguna página de la tienda.',
+  },
+  errors: {
+    name: 'Indique su nombre (2 caracteres como mínimo).',
+    email: 'Indique un correo electrónico válido.',
+  },
+  flash: {
+    copied: 'Código copiado.',
+    copyFail: 'Seleccione el código para copiarlo.',
+    codeRemoved: 'Código quitado.',
+    codeApplied: (code) => `Código ${code} aplicado.`,
+    added: (name) => `${name} está en la cesta.`,
+    removed: (name) => `${name} ya no está en la cesta.`,
+  },
+  titles: {
+    cart: 'Cesta — PhytoShop',
+    codes: 'Códigos de descuento — PhytoShop',
+    checkout: 'Pedido — PhytoShop',
+    confirmation: 'Pedido simulado — PhytoShop',
+    notFound: 'Página no encontrada — PhytoShop',
+    missingProduct: 'Producto no encontrado — PhytoShop',
+  },
+  image: { empty: 'Imagen por sustituir' },
+};

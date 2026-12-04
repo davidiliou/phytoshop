@@ -11,7 +11,18 @@ import {
 } from './cart';
 import { createOrderId, validateCustomer } from './checkout';
 import { parseRoute } from './router';
-import { loadCart, loadOrder, loadPromoCode, saveCart, saveOrder, savePromoCode } from './storage';
+import { formatPrice } from './format';
+import { isLocale, messages, setLocale } from './i18n';
+import {
+  loadCart,
+  loadLocale,
+  loadOrder,
+  loadPromoCode,
+  saveCart,
+  saveLocale,
+  saveOrder,
+  savePromoCode,
+} from './storage';
 import { findPromoCode, promoCodes, totalAfterCode } from './promo-codes';
 import { mountSeason } from './season';
 import { pageTitle, renderPage } from './ui';
@@ -21,6 +32,7 @@ const root = document.querySelector<HTMLElement>('#app');
 if (!root) throw new Error('Élément #app introuvable');
 
 mountSeason(seasonalTheme);
+setLocale(loadLocale());
 
 const ids = products.map((product) => product.id);
 let cart: CartLine[] = loadCart(ids);
@@ -77,15 +89,24 @@ document.addEventListener('click', (event) => {
   if (!control) return;
   const action = control.dataset.action;
 
+  if (action === 'set-lang') {
+    const lang = control.dataset.lang ?? '';
+    if (!isLocale(lang)) return;
+    setLocale(lang);
+    saveLocale(lang);
+    draw(false);
+    return;
+  }
+
   if (action === 'copy-code') {
     const value = control.dataset.code ?? '';
     void navigator.clipboard.writeText(value).then(
       () => {
-        flash = 'Code copié.';
+        flash = messages().flash.copied;
         draw(false);
       },
       () => {
-        flash = 'Sélectionnez le code pour le copier.';
+        flash = messages().flash.copyFail;
         draw(false);
       },
     );
@@ -96,7 +117,7 @@ document.addEventListener('click', (event) => {
     appliedCode = null;
     savePromoCode(null);
     codeError = null;
-    flash = 'Code retiré.';
+    flash = messages().flash.codeRemoved;
     draw(false);
     return;
   }
@@ -107,14 +128,14 @@ document.addEventListener('click', (event) => {
 
   if (action === 'add') {
     cart = addToCart(cart, productId, 1);
-    flash = `${product.name} est dans le panier.`;
+    flash = messages().flash.added(product.name);
   } else if (action === 'inc') {
     cart = changeQuantity(cart, productId, 1);
   } else if (action === 'dec') {
     cart = changeQuantity(cart, productId, -1);
   } else if (action === 'remove') {
     cart = removeFromCart(cart, productId);
-    flash = `${product.name} n’est plus dans le panier.`;
+    flash = messages().flash.removed(product.name);
   } else {
     return;
   }
@@ -135,7 +156,7 @@ document.addEventListener('submit', (event) => {
     if (!product) return;
     cart = addToCart(cart, productId, quantity);
     rememberCart();
-    flash = `${product.name} est dans le panier.`;
+    flash = messages().flash.added(product.name);
     go('/panier');
     return;
   }
@@ -146,7 +167,7 @@ document.addEventListener('submit', (event) => {
     codeDraft = value;
     const found = findPromoCode(promoCodes, value);
     if (!found) {
-      codeError = 'Ce code n’est pas valable.';
+      codeError = 'invalid';
       draw(false);
       return;
     }
@@ -154,7 +175,7 @@ document.addEventListener('submit', (event) => {
     savePromoCode(found.code);
     codeError = null;
     codeDraft = '';
-    flash = `Code ${found.code} appliqué.`;
+    flash = messages().flash.codeApplied(found.code);
     draw(false);
     return;
   }
@@ -197,7 +218,7 @@ document.addEventListener('submit', (event) => {
         }),
         ...giftLines(cart, products).map((gift) => ({
           productId: `cadeau-${gift.name}`,
-          name: `${gift.name} offert`,
+          name: messages().cart.gift(gift.quantity, formatPrice(0)),
           quantity: gift.quantity,
           unitPriceCents: 0,
           paidCents: 0,

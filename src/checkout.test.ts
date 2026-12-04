@@ -39,8 +39,8 @@ describe('paiement et commande', () => {
   it('vérifie le nom et l’e-mail', () => {
     expect(validateCustomer('Léa', 'lea@exemple.fr')).toEqual({});
     expect(validateCustomer('A', 'lea')).toEqual({
-      name: 'Indiquez votre nom (2 caractères minimum).',
-      email: 'Indiquez une adresse e-mail valide.',
+      name: 'short',
+      email: 'invalid',
     });
   });
 

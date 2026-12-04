@@ -49,6 +49,7 @@ index.html                        Page unique
 public/images/                    Photos et illustrations (WebP + PNG de repli)
 src/config.ts                     Décor de saison (`seasonalTheme`)
 src/promo-codes.ts                Codes promo (Phytonoël10, −10 %)
+src/i18n/                         Textes FR, EN, ES et 中文
 src/data/products.ts              Le catalogue : nom, prix, image, lien Stripe
 src/cart.ts                       Calculs du panier (testés, en centimes)
 src/checkout.ts                   Liens Stripe et commande simulée
@@ -68,6 +69,12 @@ Ouvrez `src/data/products.ts`. Le tableau `products` contient Phytopower et Phyt
 - `image` : chemin sous `public/`. Exemple : mettez `photo.jpg` dans `public/images/`, puis `image: '/images/photo.jpg'`. Phytopower et Phytoboomer sont servis en WebP (320, 640 et 1024 px) ; le PNG du même nom est le repli.
 - `id` : identifiant stable, sans espace (`phytopower`, `phytoboomer`). L’adresse de la fiche est `/produit/` + cet id.
 - `promo` : `null` désactive l’offre. Phytopower : `buy: 4`, `free: 1`. Phytoboomer : `percentOff: 20` et `giftName` (un cadeau par robot).
+
+## Langues
+
+Le sélecteur **FR / EN / ES / 中文** est dans la navigation. Le français est la langue de départ. Le choix est enregistré dans le navigateur.
+
+Les textes affichés sont dans `src/i18n/fr.ts`, `en.ts`, `es.ts` et `zh.ts`. Les noms PhytoShop, Phytopower, Phytoboomer et le code Phytonoël10 ne se traduisent pas. Les prix restent en euros, avec la présentation de la langue choisie.
 
 ## Décor de Noël
 

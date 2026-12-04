@@ -10,6 +10,7 @@ import {
 import { isConfiguredStripeLink, planCheckout } from './checkout';
 import { escapeHtml, formatPrice } from './format';
 import { codeDiscountCents, promoCodes, type PromoCode } from './promo-codes';
+import { messages } from './i18n';
 import { productPath } from './router';
 import type { CartLine, CheckoutDraft, Order, Product, Route } from './types';
 
@@ -39,18 +40,33 @@ export function displayLines(cart: CartLine[], catalog: Product[]): DisplayLine[
   });
 }
 
-const ALT: Record<string, string> = {
-  phytopower:
-    'Sucette bleue Phytopower dans son emballage, devant un lac de montagne et une cascade',
-  phytoboomer:
-    'Affiche Phytoboomer : robot humanoïde blanc et bleu qui aide une dame âgée, avec des scènes de déplacement, de repas et d’aide à la toilette',
-};
+function productAlt(id: string, name: string): string {
+  const text = messages();
+  if (id === 'phytopower') return text.copy.altPhytopower;
+  if (id === 'phytoboomer') return text.copy.altPhytoboomer;
+  return name;
+}
+
+function productShort(product: Product): string {
+  const text = messages();
+  if (product.id === 'phytopower') return text.copy.phytopowerShort;
+  if (product.id === 'phytoboomer') return text.copy.phytoboomerShort;
+  return product.shortDescription;
+}
+
+function productLong(product: Product): string {
+  const text = messages();
+  if (product.id === 'phytopower') return text.copy.phytopowerLong;
+  if (product.id === 'phytoboomer') return text.copy.phytoboomerLong;
+  return product.description;
+}
 
 function image(product: Product, sizes: string, priority = false): string {
+  const text = messages();
   if (!product.image) {
-    return `<div class="photo photo-empty">Image à remplacer</div>`;
+    return `<div class="photo photo-empty">${escapeHtml(text.image.empty)}</div>`;
   }
-  const alt = escapeHtml(ALT[product.id] ?? product.name);
+  const alt = escapeHtml(productAlt(product.id, product.name));
   const loading = priority ? 'eager' : 'lazy';
   const fetchPriority = priority ? ' fetchpriority="high"' : '';
   const poster = product.id === 'phytoboomer';
@@ -71,6 +87,7 @@ function layout(options: {
   flash: string | null;
   content: string;
 }): string {
+  const text = messages();
   const home = options.route.name === 'home' ? ' aria-current="page"' : '';
   const cart = options.route.name === 'cart' ? ' aria-current="page"' : '';
   const codes = options.route.name === 'codes' ? ' aria-current="page"' : '';
@@ -78,8 +95,10 @@ function layout(options: {
   const flash = options.flash
     ? `<p class="flash" role="status">${escapeHtml(options.flash)}</p>`
     : '';
+  const lang = (code: string, label: string) =>
+    `<button type="button" data-action="set-lang" data-lang="${code}" aria-pressed="${document.documentElement.lang === code ? 'true' : 'false'}">${label}</button>`;
 
-  return `<a class="skip" href="#contenu">Aller au contenu</a>
+  return `<a class="skip" href="#contenu">${escapeHtml(text.nav.skip)}</a>
 <header class="site-header">
   <a class="brand" href="/" data-nav>
     <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
@@ -89,30 +108,38 @@ function layout(options: {
     </svg>
     <span>PhytoShop</span>
   </a>
-  <nav class="nav" aria-label="Navigation principale">
-    <a href="/" data-nav${home}>Accueil</a>
-    <a class="cart-link" href="/panier" data-nav${cart}>Panier ${badge}</a>
-    <a href="/codes-reduction" data-nav${codes}>Codes de réduction</a>
+  <nav class="nav" aria-label="${escapeHtml(text.nav.language)}">
+    <a href="/" data-nav${home}>${escapeHtml(text.nav.home)}</a>
+    <a class="cart-link" href="/panier" data-nav${cart}>${escapeHtml(text.nav.cart)} ${badge}</a>
+    <a href="/codes-reduction" data-nav${codes}>${escapeHtml(text.nav.codes)}</a>
+    <div class="lang" role="group" aria-label="${escapeHtml(text.nav.language)}">
+      ${lang('fr', 'FR')}${lang('en', 'EN')}${lang('es', 'ES')}${lang('zh', '中文')}
+    </div>
   </nav>
 </header>
 ${flash}
 <main id="contenu">${options.content}</main>
 <footer class="site-footer">
-  <p>PhytoShop. Sans Payment Link Stripe, la commande reste simulée.</p>
+  <p>${escapeHtml(text.footer)}</p>
 </footer>`;
 }
 
 function unitPriceHtml(line: DisplayLine): string {
+  const text = messages();
   const sale = saleUnitCents(line.product.priceCents, line.product.promo);
-  if (sale === line.product.priceCents) return `${formatPrice(line.product.priceCents)} l’unité`;
-  return `<s class="old-price">${formatPrice(line.product.priceCents)}</s> ${formatPrice(sale)} l’unité`;
+  if (sale === line.product.priceCents)
+    return text.cart.perUnit(formatPrice(line.product.priceCents));
+  return text.cart.perUnitSale(
+    `<s class="old-price">${formatPrice(line.product.priceCents)}</s>`,
+    formatPrice(sale),
+  );
 }
 
 function percentDeal(line: DisplayLine): string {
   const offer = activePercent(line.product.promo);
   if (!offer) return '';
   const saved = line.product.priceCents * line.quantity - line.lineCents;
-  return `<p class="deal">−${offer.percentOff} % − ${formatPrice(saved)}</p>`;
+  return `<p class="deal">${messages().cart.percentDeal(offer.percentOff, formatPrice(saved))}</p>`;
 }
 
 function giftMarkup(lines: DisplayLine[]): string {
@@ -120,40 +147,39 @@ function giftMarkup(lines: DisplayLine[]): string {
     .flatMap((line) => {
       const offer = activePercent(line.product.promo);
       if (!offer?.giftName.trim()) return [];
-      return `<li class="gift-row">×${line.quantity} ${escapeHtml(offer.giftName.trim())} offert — 0,00 €</li>`;
+      return `<li class="gift-row">${escapeHtml(messages().cart.gift(line.quantity, formatPrice(0)))}</li>`;
     })
     .join('');
 }
 
 function offerLine(line: DisplayLine, asItem = false): string {
   if (line.freeQuantity < 1) return '';
-  const noun = line.freeQuantity > 1 ? 'sucettes offertes' : 'sucette offerte';
-  const text = `${line.freeQuantity} ${noun} − ${formatPrice(line.freeQuantity * line.product.priceCents)}`;
+  const text = messages().cart.freeLollipop(
+    line.freeQuantity,
+    formatPrice(line.freeQuantity * line.product.priceCents),
+  );
   if (asItem) return `<li class="deal"><span>${text}</span></li>`;
   return `<p class="deal">${text}</p>`;
 }
 
 function promoRibbon(product: Product): string {
   const promo = product.promo;
-  if (!promo?.label.trim()) return '';
-  if ('percentOff' in promo) {
-    return promo.percentOff >= 1 ? `<p class="bf-badge">${escapeHtml(promo.label)}</p>` : '';
-  }
-  if (promo.buy < 1 || promo.free < 1) return '';
-  return `<p class="bf-badge">${escapeHtml(promo.label)}</p>`;
+  if (!promo) return '';
+  if ('percentOff' in promo && promo.percentOff < 1) return '';
+  if ('buy' in promo && (promo.buy < 1 || promo.free < 1)) return '';
+  return `<p class="bf-badge">${escapeHtml(messages().promo.badge)}</p>`;
 }
 
 function promoBanner(product: Product): string {
   const promo = product.promo;
-  if (!promo?.label.trim()) return '';
+  const text = messages();
+  if (!promo) return '';
   if ('percentOff' in promo) {
     if (promo.percentOff < 1) return '';
-    const gift = promo.giftName.trim().toLocaleLowerCase('fr-FR');
-    return `<p class="bf-banner">${escapeHtml(promo.label)} <span>−${promo.percentOff} % · un ${escapeHtml(gift)} offert</span></p>`;
+    return `<p class="bf-banner">${escapeHtml(text.promo.badge)} <span>${escapeHtml(text.promo.percentGift(promo.percentOff))}</span></p>`;
   }
   if (promo.buy < 1 || promo.free < 1) return '';
-  const offered = promo.free > 1 ? `${promo.free} offertes` : '1 offerte';
-  return `<p class="bf-banner">${escapeHtml(promo.label)} <span>${promo.buy} achetées, ${offered}</span></p>`;
+  return `<p class="bf-banner">${escapeHtml(text.promo.badge)} <span>${escapeHtml(text.promo.buyGet(promo.buy, promo.free))}</span></p>`;
 }
 
 function priceHtml(product: Product, large = false): string {
@@ -174,12 +200,12 @@ function homePage(catalog: Product[]): string {
         </div>
         <div class="card-body">
           <h3><a href="${productPath(product.id)}" data-nav>${escapeHtml(product.name)}</a></h3>
-          <p>${escapeHtml(product.shortDescription)}</p>
+          <p>${escapeHtml(productShort(product))}</p>
           ${priceHtml(product)}
           ${promoBanner(product)}
           <div class="card-actions">
-            <a class="button button-ghost" href="${productPath(product.id)}" data-nav>Voir la fiche</a>
-            <button type="button" class="button" data-action="add" data-product-id="${escapeHtml(product.id)}">Ajouter</button>
+            <a class="button button-ghost" href="${productPath(product.id)}" data-nav>${escapeHtml(messages().card.details)}</a>
+            <button type="button" class="button" data-action="add" data-product-id="${escapeHtml(product.id)}">${escapeHtml(messages().card.add)}</button>
           </div>
         </div>
       </article>`,
@@ -196,37 +222,37 @@ function homePage(catalog: Product[]): string {
     <div>
       ${featured ? promoBanner(featured) : ''}
       <p class="eyebrow">PhytoShop</p>
-      <h1>Le goût de la force</h1>
-      <p class="lede">Phytopower, la sucette à 0,20&nbsp;€, et Phytoboomer, le robot qui laisse les grands-parents au repos.</p>
-      <a class="button" href="#catalogue">Voir le catalogue</a>
+      <h1>${escapeHtml(messages().hero.title)}</h1>
+      <p class="lede">${escapeHtml(messages().hero.lede(formatPrice(featured?.priceCents ?? 0)))}</p>
+      <a class="button" href="#catalogue">${escapeHtml(messages().hero.cta)}</a>
     </div>
     ${heroVisual}
   </section>
   <section id="catalogue" class="catalog">
-    <h2>Le catalogue</h2>
-    <div class="${gridClass}">${cards || '<p>Le catalogue est vide. Ajoutez un produit dans src/data/products.ts.</p>'}</div>
+    <h2>${escapeHtml(messages().catalog.title)}</h2>
+    <div class="${gridClass}">${cards || `<p>${escapeHtml(messages().catalog.empty)}</p>`}</div>
   </section>`;
 }
 
 function productPage(product: Product): string {
   const stripe = isConfiguredStripeLink(product.stripePaymentLink)
-    ? `<a class="button button-ghost" href="${escapeHtml(product.stripePaymentLink.trim())}" target="_blank" rel="noopener noreferrer">Payer sur Stripe (test)</a>`
+    ? `<a class="button button-ghost" href="${escapeHtml(product.stripePaymentLink.trim())}" target="_blank" rel="noopener noreferrer">${escapeHtml(messages().product.payStripe(product.name))}</a>`
     : '';
   const visual = `<div class="media">${image(product, '(min-width: 760px) 480px, 92vw', true)}${promoRibbon(product)}</div>`;
   return `<article class="detail">
-    <a class="back" href="/" data-nav>← Retour au catalogue</a>
+    <a class="back" href="/" data-nav>${escapeHtml(messages().product.back)}</a>
     ${visual}
     <div>
       <h1>${escapeHtml(product.name)}</h1>
       ${priceHtml(product, true)}
       ${promoBanner(product)}
-      <p class="description">${escapeHtml(product.description)}</p>
+      <p class="description">${escapeHtml(productLong(product))}</p>
       <form class="buy" data-form="add-to-cart">
         <input type="hidden" name="productId" value="${escapeHtml(product.id)}" />
-        <label>Quantité
+        <label>${escapeHtml(messages().product.quantity)}
           <input name="quantity" type="number" min="1" max="99" value="1" />
         </label>
-        <button class="button" type="submit">Ajouter au panier</button>
+        <button class="button" type="submit">${escapeHtml(messages().product.add)}</button>
         ${stripe}
       </form>
     </div>
@@ -239,31 +265,32 @@ function codesPage(): string {
       (code) => `<article class="code-offer">
         <p class="code-value">${escapeHtml(code.code)}</p>
         <p class="bf-banner">−${code.percentOff} %</p>
-        <p>À saisir dans le panier. La réduction s’applique sur le total, après les offres Black Friday.</p>
-        <button type="button" class="button" data-action="copy-code" data-code="${escapeHtml(code.code)}">Copier le code</button>
+        <p>${escapeHtml(messages().codes.help)}</p>
+        <button type="button" class="button" data-action="copy-code" data-code="${escapeHtml(code.code)}">${escapeHtml(messages().codes.copy)}</button>
       </article>`,
     )
     .join('');
   return `<section class="panel">
-    <p class="eyebrow">Noël</p>
-    <h1>Codes de réduction</h1>
+    <p class="eyebrow">${escapeHtml(messages().codes.kicker)}</p>
+    <h1>${escapeHtml(messages().codes.title)}</h1>
     <div class="code-list">${cards}</div>
-    <a class="button button-ghost" href="/panier" data-nav>Aller au panier</a>
+    <a class="button button-ghost" href="/panier" data-nav>${escapeHtml(messages().codes.toCart)}</a>
   </section>`;
 }
 
 function promoCodeForm(code: PromoCode | null, error: string | null, draft: string): string {
+  const text = messages();
   const applied = code
-    ? `<p class="deal">Code ${escapeHtml(code.code)} appliqué (−${code.percentOff} %).</p>
-       <button type="button" class="text-button" data-action="remove-code">Retirer le code</button>`
+    ? `<p class="deal">${escapeHtml(text.cart.codeApplied(code.code, code.percentOff))}</p>
+       <button type="button" class="text-button" data-action="remove-code">${escapeHtml(text.cart.removeCode)}</button>`
     : '';
   return `<form class="promo-form" data-form="promo-code">
-    <label>Code promo
+    <label>${escapeHtml(text.cart.codeLabel)}
       <input name="code" type="text" value="${escapeHtml(draft)}" autocomplete="off" />
     </label>
-    <button class="button" type="submit">Appliquer</button>
+    <button class="button" type="submit">${escapeHtml(text.cart.apply)}</button>
   </form>
-  ${error ? `<p class="error">${escapeHtml(error)}</p>` : ''}
+  ${error ? `<p class="error">${escapeHtml(text.cart.invalidCode)}</p>` : ''}
   ${applied}`;
 }
 
@@ -272,16 +299,17 @@ function cartPage(
   summary: { code: PromoCode | null; discountCents: number; totalCents: number },
   codeState: { error: string | null; draft: string },
 ): string {
+  const text = messages();
   const codeBlock = `<div class="code-box">
-    <h2>Code promo</h2>
+    <h2>${escapeHtml(text.cart.codeTitle)}</h2>
     ${promoCodeForm(summary.code, codeState.error, codeState.draft)}
-    ${summary.discountCents > 0 ? `<p class="deal">Code ${escapeHtml(summary.code?.code ?? '')} −${summary.code?.percentOff} % − ${formatPrice(summary.discountCents)}</p>` : ''}
+    ${summary.discountCents > 0 && summary.code ? `<p class="deal">${escapeHtml(text.cart.codeDiscount(summary.code.code, summary.code.percentOff, formatPrice(summary.discountCents)))}</p>` : ''}
   </div>`;
   if (lines.length === 0) {
     return `<section class="panel">
-      <h1>Votre panier</h1>
-      <p>Il est vide pour le moment.</p>
-      <a class="button" href="/" data-nav>Voir le catalogue</a>
+      <h1>${escapeHtml(text.cart.title)}</h1>
+      <p>${escapeHtml(text.cart.empty)}</p>
+      <a class="button" href="/" data-nav>${escapeHtml(text.hero.cta)}</a>
       ${codeBlock}
     </section>`;
   }
@@ -294,29 +322,29 @@ function cartPage(
           <p>${unitPriceHtml(line)}</p>
           ${percentDeal(line)}
           <div class="qty">
-            <button type="button" data-action="dec" data-product-id="${escapeHtml(line.product.id)}" aria-label="Diminuer la quantité">−</button>
+            <button type="button" data-action="dec" data-product-id="${escapeHtml(line.product.id)}" aria-label="${escapeHtml(text.cart.decrease)}">−</button>
             <span>${line.quantity}</span>
-            <button type="button" data-action="inc" data-product-id="${escapeHtml(line.product.id)}" aria-label="Augmenter la quantité">+</button>
+            <button type="button" data-action="inc" data-product-id="${escapeHtml(line.product.id)}" aria-label="${escapeHtml(text.cart.increase)}">+</button>
           </div>
           ${offerLine(line)}
-          ${line.missingForFree === 1 ? '<p class="nudge">Ajoutez-en 1, elle est offerte.</p>' : ''}
+          ${line.missingForFree === 1 ? `<p class="nudge">${escapeHtml(text.promo.addOneFree)}</p>` : ''}
         </div>
         <div class="cart-side">
           <p class="price">${formatPrice(line.lineCents)}</p>
-          <button type="button" class="text-button" data-action="remove" data-product-id="${escapeHtml(line.product.id)}">Retirer</button>
+          <button type="button" class="text-button" data-action="remove" data-product-id="${escapeHtml(line.product.id)}">${escapeHtml(text.cart.remove)}</button>
         </div>
       </li>`,
     )
     .join('');
 
   return `<section class="panel">
-    <h1>Votre panier</h1>
+    <h1>${escapeHtml(text.cart.title)}</h1>
     <ul class="cart-list">${rows}${giftMarkup(lines)}</ul>
     ${codeBlock}
-    <p class="total"><span>Total</span> <strong>${formatPrice(summary.totalCents)}</strong></p>
+    <p class="total"><span>${escapeHtml(text.cart.total)}</span> <strong>${formatPrice(summary.totalCents)}</strong></p>
     <div class="card-actions">
-      <a class="button button-ghost" href="/" data-nav>Continuer</a>
-      <a class="button" href="/commande" data-nav>Passer à la commande</a>
+      <a class="button button-ghost" href="/" data-nav>${escapeHtml(text.cart.continue)}</a>
+      <a class="button" href="/commande" data-nav>${escapeHtml(text.cart.checkout)}</a>
     </div>
   </section>`;
 }
@@ -328,10 +356,11 @@ function checkoutPage(
   codeNote = '',
 ): string {
   if (lines.length === 0) {
+    const text = messages();
     return `<section class="panel">
-      <h1>Commande</h1>
-      <p>Votre panier est vide.</p>
-      <a class="button" href="/" data-nav>Voir le catalogue</a>
+      <h1>${escapeHtml(text.checkout.title)}</h1>
+      <p>${escapeHtml(text.checkout.empty)}</p>
+      <a class="button" href="/" data-nav>${escapeHtml(text.hero.cta)}</a>
     </section>`;
   }
 
@@ -353,50 +382,57 @@ function checkoutPage(
   const stripeButtons = plan.payable
     .map(
       (item) =>
-        `<a class="button" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">Payer « ${escapeHtml(item.name)} » sur Stripe (mode test)</a>`,
+        `<a class="button" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(messages().checkout.payOnStripe(item.name))}</a>`,
     )
     .join('');
 
   const stripeNote =
     plan.payable.length > 0
-      ? `<p class="note">Chaque lien Stripe ouvre le paiement de cet article. La quantité du lien se règle dans le tableau de bord Stripe. La commande simulée, elle, reprend les quantités du panier.</p>`
+      ? `<p class="note">${escapeHtml(messages().checkout.stripeEach)}</p>`
       : '';
 
   const simulated =
     plan.mode === 'simulee'
-      ? `<p class="note">Payment Link non configuré pour : ${escapeHtml(plan.missingLinkNames.join(', '))}. Aucun paiement n’est envoyé.</p>
-         <button class="button" type="submit">Confirmer la commande simulée</button>`
-      : `<button class="button button-ghost" type="submit">Enregistrer une commande simulée</button>`;
+      ? `<p class="note">${escapeHtml(messages().checkout.missingLinks(plan.missingLinkNames.join(', ')))}</p>
+         <button class="button" type="submit">${escapeHtml(messages().checkout.confirmSimulated)}</button>`
+      : `<button class="button button-ghost" type="submit">${escapeHtml(messages().checkout.saveSimulated)}</button>`;
 
   const field = (id: 'name' | 'email', label: string, type: string) => {
     const error = draft.errors[id];
+    const message =
+      error === 'short'
+        ? messages().errors.name
+        : error === 'invalid'
+          ? messages().errors.email
+          : '';
     return `<label>${label}
       <input name="${id}" type="${type}" value="${escapeHtml(draft[id])}" ${error ? 'aria-invalid="true"' : ''} />
-    </label>${error ? `<p class="error">${escapeHtml(error)}</p>` : ''}`;
+    </label>${message ? `<p class="error">${escapeHtml(message)}</p>` : ''}`;
   };
 
   return `<section class="checkout">
     <form class="panel" data-form="checkout">
-      <h1>Commande</h1>
-      ${field('name', 'Nom', 'text')}
-      ${field('email', 'E-mail', 'email')}
+      <h1>${escapeHtml(messages().checkout.title)}</h1>
+      ${field('name', messages().checkout.name, 'text')}
+      ${field('email', messages().checkout.email, 'email')}
       ${plan.mode === 'stripe' ? `${stripeButtons}${stripeNote}${simulated}` : `${simulated}${stripeButtons}${stripeNote}`}
     </form>
     <aside class="panel">
-      <h2>Récapitulatif</h2>
+      <h2>${escapeHtml(messages().checkout.summary)}</h2>
       <ul class="summary">${summary}</ul>
       ${codeNote}
-      <p class="total"><span>Total</span> <strong>${formatPrice(total)}</strong></p>
+      <p class="total"><span>${escapeHtml(messages().cart.total)}</span> <strong>${formatPrice(total)}</strong></p>
     </aside>
   </section>`;
 }
 
 function confirmationPage(order: Order | null): string {
   if (!order) {
+    const text = messages();
     return `<section class="panel">
-      <h1>Confirmation</h1>
-      <p>Aucune commande simulée à afficher dans cet onglet.</p>
-      <a class="button" href="/" data-nav>Retour à l’accueil</a>
+      <h1>${escapeHtml(text.confirm.missingTitle)}</h1>
+      <p>${escapeHtml(text.confirm.missingBody)}</p>
+      <a class="button" href="/" data-nav>${escapeHtml(text.confirm.back)}</a>
     </section>`;
   }
   const rows = order.lines
@@ -405,36 +441,39 @@ function confirmationPage(order: Order | null): string {
         `<li><span>${escapeHtml(line.name)} × ${line.quantity}</span><span>${formatPrice(line.paidCents ?? line.unitPriceCents * line.quantity)}</span></li>`,
     )
     .join('');
+  const text = messages();
   return `<section class="panel confirm">
-    <p class="eyebrow">Commande simulée</p>
-    <h1>Merci ${escapeHtml(order.customerName)}</h1>
-    <p>Référence <strong>${escapeHtml(order.id)}</strong>. Aucun paiement n’a été effectué : ceci est une confirmation de démonstration, envoyée à ${escapeHtml(order.email)} uniquement à l’écran.</p>
+    <p class="eyebrow">${escapeHtml(text.confirm.kicker)}</p>
+    <h1>${escapeHtml(text.confirm.thanks(order.customerName))}</h1>
+    <p>${escapeHtml(text.confirm.body(order.id, order.email))}</p>
     <ul class="summary">${rows}</ul>
-    <p class="total"><span>Total</span> <strong>${formatPrice(order.totalCents)}</strong></p>
-    <a class="button" href="/" data-nav>Retour à l’accueil</a>
+    <p class="total"><span>${escapeHtml(text.cart.total)}</span> <strong>${formatPrice(order.totalCents)}</strong></p>
+    <a class="button" href="/" data-nav>${escapeHtml(text.confirm.back)}</a>
   </section>`;
 }
 
 function notFoundPage(): string {
+  const text = messages();
   return `<section class="panel">
-    <h1>Page introuvable</h1>
-    <p>Cette adresse ne correspond à aucune page de la boutique.</p>
-    <a class="button" href="/" data-nav>Retour à l’accueil</a>
+    <h1>${escapeHtml(text.notFound.title)}</h1>
+    <p>${escapeHtml(text.notFound.body)}</p>
+    <a class="button" href="/" data-nav>${escapeHtml(text.confirm.back)}</a>
   </section>`;
 }
 
 export function pageTitle(route: Route, catalog: Product[]): string {
   if (route.name === 'product') {
     const product = catalog.find((item) => item.id === route.id);
-    return product ? `${product.name} — PhytoShop` : 'Produit introuvable — PhytoShop';
+    return product ? `${product.name} — PhytoShop` : messages().titles.missingProduct;
   }
+  const text = messages();
   const titles: Record<Exclude<Route['name'], 'product'>, string> = {
     home: 'PhytoShop',
-    cart: 'Panier — PhytoShop',
-    codes: 'Codes de réduction — PhytoShop',
-    checkout: 'Commande — PhytoShop',
-    confirmation: 'Commande simulée — PhytoShop',
-    'not-found': 'Page introuvable — PhytoShop',
+    cart: text.titles.cart,
+    codes: text.titles.codes,
+    checkout: text.titles.checkout,
+    confirmation: text.titles.confirmation,
+    'not-found': text.titles.notFound,
   };
   return titles[route.name];
 }
@@ -465,14 +504,14 @@ export function renderPage(options: {
     const product = options.catalog.find((item) => item.id === route.id);
     content = product
       ? productPage(product)
-      : `<section class="panel"><h1>Produit introuvable</h1><p>Cette fiche n’existe pas dans le catalogue.</p><a class="button" href="/" data-nav>Retour à l’accueil</a></section>`;
+      : `<section class="panel"><h1>${escapeHtml(messages().product.missingTitle)}</h1><p>${escapeHtml(messages().product.missingBody)}</p><a class="button" href="/" data-nav>${escapeHtml(messages().confirm.back)}</a></section>`;
   }
   if (route.name === 'codes') content = codesPage();
   if (route.name === 'cart')
     content = cartPage(lines, summary, { error: options.codeError, draft: options.codeDraft });
   const codeNote =
     summary.discountCents > 0 && summary.code
-      ? `<p class="deal">Code ${escapeHtml(summary.code.code)} −${summary.code.percentOff} % − ${formatPrice(summary.discountCents)}</p>`
+      ? `<p class="deal">${escapeHtml(messages().cart.codeDiscount(summary.code.code, summary.code.percentOff, formatPrice(summary.discountCents)))}</p>`
       : '';
   if (route.name === 'checkout') content = checkoutPage(lines, total, options.draft, codeNote);
   if (route.name === 'confirmation') content = confirmationPage(options.order);

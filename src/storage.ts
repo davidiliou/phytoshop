@@ -1,10 +1,12 @@
 import { parseCart, pruneCart } from './cart';
+import { isLocale, type Locale } from './i18n';
 import { findPromoCode, type PromoCode } from './promo-codes';
 import type { CartLine, Order } from './types';
 
 const CART_KEY = 'phytoshop.cart';
 const ORDER_KEY = 'phytoshop.lastOrder';
 const CODE_KEY = 'phytoshop.promoCode';
+const LANG_KEY = 'phytoshop.lang';
 
 export function loadCart(productIds: string[]): CartLine[] {
   const stored = parseCart(localStorage.getItem(CART_KEY));
@@ -44,4 +46,13 @@ export function loadPromoCode(codes: PromoCode[]): PromoCode | null {
 export function savePromoCode(code: string | null): void {
   if (!code) localStorage.removeItem(CODE_KEY);
   else localStorage.setItem(CODE_KEY, code);
+}
+
+export function loadLocale(): Locale {
+  const raw = localStorage.getItem(LANG_KEY);
+  return raw && isLocale(raw) ? raw : 'fr';
+}
+
+export function saveLocale(locale: Locale): void {
+  localStorage.setItem(LANG_KEY, locale);
 }

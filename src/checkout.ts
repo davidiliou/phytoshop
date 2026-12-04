@@ -44,12 +44,8 @@ export function planCheckout(
 
 export function validateCustomer(name: string, email: string): { name?: string; email?: string } {
   const errors: { name?: string; email?: string } = {};
-  if (name.trim().length < 2) {
-    errors.name = 'Indiquez votre nom (2 caractères minimum).';
-  }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-    errors.email = 'Indiquez une adresse e-mail valide.';
-  }
+  if (name.trim().length < 2) errors.name = 'short';
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) errors.email = 'invalid';
   return errors;
 }
 
