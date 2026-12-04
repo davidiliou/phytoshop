@@ -373,11 +373,11 @@ main {
 .catalog h2 {
   margin-bottom: 1rem;
 }
+.catalog {
+  position: relative;
+}
 .catalog-layout {
-  display: grid;
-  grid-template-columns: minmax(220px, 260px) minmax(0, 1fr);
-  gap: 1.4rem;
-  align-items: start;
+  display: block;
 }
 .filters {
   background: var(--surface);
@@ -385,6 +385,7 @@ main {
   border-radius: var(--radius);
   padding: 1rem 1.1rem 1.15rem;
   box-shadow: var(--shadow);
+  margin-bottom: 1rem;
 }
 .filter-panel {
   margin: 0;
@@ -482,16 +483,21 @@ main {
   width: 100%;
   justify-content: center;
 }
-@media (min-width: 761px) {
+@media (min-width: 1440px) {
+  .filters {
+    position: absolute;
+    left: calc((100% - 100vw) / 2);
+    top: 0;
+    width: 168px;
+    margin: 0;
+    z-index: 2;
+  }
   .filter-panel summary {
     pointer-events: none;
     list-style: none;
   }
 }
-@media (max-width: 760px) {
-  .catalog-layout {
-    grid-template-columns: 1fr;
-  }
+@media (max-width: 1439px) {
   .filter-panel summary {
     display: flex;
     justify-content: space-between;

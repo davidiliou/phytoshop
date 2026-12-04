@@ -129,7 +129,7 @@ document.addEventListener('click', (event) => {
   const summary = target.closest('summary');
   if (
     summary?.parentElement?.classList.contains('filter-panel') &&
-    window.matchMedia('(min-width: 761px)').matches
+    window.matchMedia('(min-width: 1440px)').matches
   ) {
     event.preventDefault();
   }
