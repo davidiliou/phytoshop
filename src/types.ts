@@ -1,3 +1,13 @@
+/**
+ * Offre sur la quantité. `null` dans le catalogue pour la désactiver.
+ * Exemple : buy 4 et free 1 → 4 achetées, 1 offerte.
+ */
+export interface QuantityPromo {
+  label: string;
+  buy: number;
+  free: number;
+}
+
 /** Un produit du catalogue. Modifiez les fiches dans `src/data/products.ts`. */
 export interface Product {
   id: string;
@@ -13,6 +23,8 @@ export interface Product {
    * Chaîne vide = commande simulée, le site fonctionne sans compte Stripe.
    */
   stripePaymentLink: string;
+  /** `null` pour ne pas appliquer d’offre. */
+  promo: QuantityPromo | null;
 }
 
 export interface CartLine {
@@ -25,6 +37,8 @@ export interface OrderLine {
   name: string;
   quantity: number;
   unitPriceCents: number;
+  /** Montant réellement dû pour la ligne, après offre. */
+  paidCents: number;
 }
 
 export interface Order {

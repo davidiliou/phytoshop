@@ -1,6 +1,6 @@
 import './style.css';
 import { products } from './data/products';
-import { addToCart, changeQuantity, removeFromCart } from './cart';
+import { addToCart, cartTotalCents, changeQuantity, payableCents, removeFromCart } from './cart';
 import { createOrderId, validateCustomer } from './checkout';
 import { parseRoute } from './router';
 import { loadCart, loadOrder, saveCart, saveOrder } from './storage';
@@ -126,13 +126,11 @@ document.addEventListener('submit', (event) => {
             name: product.name,
             quantity: line.quantity,
             unitPriceCents: product.priceCents,
+            paidCents: payableCents(line.quantity, product.priceCents, product.promo),
           },
         ];
       }),
-      totalCents: cart.reduce((total, line) => {
-        const product = products.find((item) => item.id === line.productId);
-        return product ? total + product.priceCents * line.quantity : total;
-      }, 0),
+      totalCents: cartTotalCents(cart, products),
       mode: 'simulee',
     };
     saveOrder(order);

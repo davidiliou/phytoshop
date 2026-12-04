@@ -65,6 +65,7 @@ Ouvrez `src/data/products.ts`. Le tableau `products` contient Phytopower et Phyt
 - `priceCents` : prix en **centimes**. `20` = 0,20 €. `49999` = 499,99 €. On évite les nombres à virgule : 499,99 + 3 × 0,20 doit faire 500,59 €, pas un centime à côté.
 - `image` : chemin sous `public/`. Exemple : mettez `photo.jpg` dans `public/images/`, puis `image: '/images/photo.jpg'`. Phytopower et Phytoboomer sont servis en WebP (320, 640 et 1024 px) ; le PNG du même nom est le repli.
 - `id` : identifiant stable, sans espace (`phytopower`, `phytoboomer`). L’adresse de la fiche est `/produit/` + cet id.
+- `promo` : sur Phytopower, `buy: 4` et `free: 1` (4 achetées, 1 offerte). Mettez `null` pour désactiver l’offre. Le robot a `promo: null`.
 
 ## Liens Stripe (mode test)
 

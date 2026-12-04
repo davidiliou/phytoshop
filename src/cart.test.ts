@@ -5,7 +5,10 @@ import {
   cartTotalCents,
   changeQuantity,
   emptyCart,
+  freeQuantity,
+  missingForFreeGift,
   parseCart,
+  payableCents,
   pruneCart,
   removeFromCart,
   setQuantity,
@@ -15,6 +18,38 @@ import { formatPrice } from './format';
 
 const sucre = products[0];
 
+describe('offre 4 achetées, 1 offerte', () => {
+  const promo = { label: 'BLACK FRIDAY', buy: 4, free: 1 };
+
+  it('offre 1 sucette par groupe de 5', () => {
+    expect(freeQuantity(5, promo)).toBe(1);
+    expect(payableCents(5, 20, promo)).toBe(80);
+    expect(payableCents(10, 20, promo)).toBe(160);
+    expect(payableCents(4, 20, promo)).toBe(80);
+    expect(freeQuantity(4, promo)).toBe(0);
+    expect(payableCents(6, 20, promo)).toBe(100);
+    expect(freeQuantity(6, promo)).toBe(1);
+    expect(freeQuantity(10, promo)).toBe(2);
+    expect(formatPrice(80).replace(/\s/g, ' ')).toBe('0,80 €');
+    expect(formatPrice(160).replace(/\s/g, ' ')).toBe('1,60 €');
+    expect(formatPrice(100).replace(/\s/g, ' ')).toBe('1,00 €');
+  });
+
+  it('signale qu’il manque une sucette pour l’offre', () => {
+    expect(missingForFreeGift(4, promo)).toBe(1);
+    expect(missingForFreeGift(9, promo)).toBe(1);
+    expect(missingForFreeGift(5, promo)).toBe(0);
+    expect(missingForFreeGift(3, promo)).toBe(2);
+  });
+
+  it('se coupe si la promo est nulle, et n’affecte pas le robot', () => {
+    expect(payableCents(5, 20, null)).toBe(100);
+    expect(freeQuantity(10, null)).toBe(0);
+    const cart = addToCart(addToCart(emptyCart(), 'phytoboomer', 2), 'phytopower', 5);
+    expect(cartTotalCents(cart, products)).toBe(49999 * 2 + 80);
+  });
+});
+
 describe('panier', () => {
   it('totalise la sucette à 0,20 € sans erreur d’arrondi', () => {
     const une = addToCart(emptyCart(), sucre.id, 1);
@@ -23,7 +58,7 @@ describe('panier', () => {
     expect(sucre.priceCents).toBe(20);
     expect(cartTotalCents(une, products)).toBe(20);
     expect(cartTotalCents(trois, products)).toBe(60);
-    expect(cartTotalCents(sept, products)).toBe(140);
+    expect(cartTotalCents(sept, products)).toBe(120);
     expect(formatPrice(20).replace(/\s/g, ' ')).toBe('0,20 €');
     expect(formatPrice(60).replace(/\s/g, ' ')).toBe('0,60 €');
     expect(formatPrice(140).replace(/\s/g, ' ')).toBe('1,40 €');
@@ -53,7 +88,7 @@ describe('panier', () => {
   it('plafonne à 99 et retire avec une quantité à zéro', () => {
     const cart = setQuantity(emptyCart(), sucre.id, 200);
     expect(cart[0]?.quantity).toBe(99);
-    expect(cartTotalCents(cart, products)).toBe(20 * 99);
+    expect(cartTotalCents(cart, products)).toBe(payableCents(99, 20, sucre.promo));
     expect(setQuantity(cart, sucre.id, 0)).toEqual([]);
   });
 

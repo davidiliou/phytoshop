@@ -1,4 +1,4 @@
-import { cartCount, cartTotalCents } from './cart';
+import { cartCount, cartTotalCents, freeQuantity, missingForFreeGift, payableCents } from './cart';
 import { isConfiguredStripeLink, planCheckout } from './checkout';
 import { escapeHtml, formatPrice } from './format';
 import { productPath } from './router';
@@ -7,14 +7,26 @@ import type { CartLine, CheckoutDraft, Order, Product, Route } from './types';
 export interface DisplayLine {
   product: Product;
   quantity: number;
+  /** Montant dû pour la ligne, après offre. */
   lineCents: number;
+  freeQuantity: number;
+  missingForFree: number;
 }
 
 export function displayLines(cart: CartLine[], catalog: Product[]): DisplayLine[] {
   return cart.flatMap((line) => {
     const product = catalog.find((item) => item.id === line.productId);
     if (!product) return [];
-    return [{ product, quantity: line.quantity, lineCents: product.priceCents * line.quantity }];
+    const offered = freeQuantity(line.quantity, product.promo);
+    return [
+      {
+        product,
+        quantity: line.quantity,
+        lineCents: payableCents(line.quantity, product.priceCents, product.promo),
+        freeQuantity: offered,
+        missingForFree: missingForFreeGift(line.quantity, product.promo),
+      },
+    ];
   });
 }
 
@@ -79,15 +91,38 @@ ${flash}
 </footer>`;
 }
 
+function offerLine(line: DisplayLine, asItem = false): string {
+  if (line.freeQuantity < 1) return '';
+  const noun = line.freeQuantity > 1 ? 'sucettes offertes' : 'sucette offerte';
+  const text = `${line.freeQuantity} ${noun} − ${formatPrice(line.freeQuantity * line.product.priceCents)}`;
+  if (asItem) return `<li class="deal"><span>${text}</span></li>`;
+  return `<p class="deal">${text}</p>`;
+}
+
+function promoRibbon(product: Product): string {
+  if (!product.promo?.label.trim() || product.promo.buy < 1 || product.promo.free < 1) return '';
+  return `<p class="bf-badge">${escapeHtml(product.promo.label)}</p>`;
+}
+
+function promoBanner(product: Product): string {
+  if (!product.promo?.label.trim() || product.promo.buy < 1 || product.promo.free < 1) return '';
+  const offered = product.promo.free > 1 ? `${product.promo.free} offertes` : '1 offerte';
+  return `<p class="bf-banner">${escapeHtml(product.promo.label)} <span>${product.promo.buy} achetées, ${offered}</span></p>`;
+}
+
 function homePage(catalog: Product[]): string {
   const cards = catalog
     .map(
       (product) => `<article class="card">
-        <a href="${productPath(product.id)}" data-nav>${image(product, '(min-width: 760px) 420px, 92vw')}</a>
+        <div class="media">
+          <a href="${productPath(product.id)}" data-nav>${image(product, '(min-width: 760px) 420px, 92vw')}</a>
+          ${promoRibbon(product)}
+        </div>
         <div class="card-body">
           <h3><a href="${productPath(product.id)}" data-nav>${escapeHtml(product.name)}</a></h3>
           <p>${escapeHtml(product.shortDescription)}</p>
           <p class="price">${formatPrice(product.priceCents)}</p>
+          ${promoBanner(product)}
           <div class="card-actions">
             <a class="button button-ghost" href="${productPath(product.id)}" data-nav>Voir la fiche</a>
             <button type="button" class="button" data-action="add" data-product-id="${escapeHtml(product.id)}">Ajouter</button>
@@ -99,12 +134,13 @@ function homePage(catalog: Product[]): string {
 
   const featured = catalog[0];
   const heroVisual = featured
-    ? `<div class="hero-panel">${image(featured, '(min-width: 760px) 420px, 92vw', true)}</div>`
+    ? `<div class="hero-panel media">${image(featured, '(min-width: 760px) 420px, 92vw', true)}${promoRibbon(featured)}</div>`
     : '';
   const gridClass = catalog.length === 1 ? 'grid grid-single' : 'grid';
 
   return `<section class="hero">
     <div>
+      ${featured ? promoBanner(featured) : ''}
       <p class="eyebrow">PhytoShop</p>
       <h1>Le goût de la force</h1>
       <p class="lede">Phytopower, la sucette à 0,20&nbsp;€, et Phytoboomer, le robot qui laisse les grands-parents au repos.</p>
@@ -122,13 +158,14 @@ function productPage(product: Product): string {
   const stripe = isConfiguredStripeLink(product.stripePaymentLink)
     ? `<a class="button button-ghost" href="${escapeHtml(product.stripePaymentLink.trim())}" target="_blank" rel="noopener noreferrer">Payer sur Stripe (test)</a>`
     : '';
-  const visual = image(product, '(min-width: 760px) 480px, 92vw', true);
+  const visual = `<div class="media">${image(product, '(min-width: 760px) 480px, 92vw', true)}${promoRibbon(product)}</div>`;
   return `<article class="detail">
     <a class="back" href="/" data-nav>← Retour au catalogue</a>
     ${visual}
     <div>
       <h1>${escapeHtml(product.name)}</h1>
       <p class="price price-lg">${formatPrice(product.priceCents)}</p>
+      ${promoBanner(product)}
       <p class="description">${escapeHtml(product.description)}</p>
       <form class="buy" data-form="add-to-cart">
         <input type="hidden" name="productId" value="${escapeHtml(product.id)}" />
@@ -162,6 +199,8 @@ function cartPage(lines: DisplayLine[], total: number): string {
             <span>${line.quantity}</span>
             <button type="button" data-action="inc" data-product-id="${escapeHtml(line.product.id)}" aria-label="Augmenter la quantité">+</button>
           </div>
+          ${offerLine(line)}
+          ${line.missingForFree === 1 ? '<p class="nudge">Ajoutez-en 1, elle est offerte.</p>' : ''}
         </div>
         <div class="cart-side">
           <p class="price">${formatPrice(line.lineCents)}</p>
@@ -200,10 +239,10 @@ function checkoutPage(lines: DisplayLine[], total: number, draft: CheckoutDraft)
   );
 
   const summary = lines
-    .map(
-      (line) =>
-        `<li><span>${escapeHtml(line.product.name)} × ${line.quantity}</span><span>${formatPrice(line.lineCents)}</span></li>`,
-    )
+    .map((line) => {
+      const row = `<li><span>${escapeHtml(line.product.name)} × ${line.quantity}</span><span>${formatPrice(line.lineCents)}</span></li>`;
+      return line.freeQuantity > 0 ? `${row}${offerLine(line, true)}` : row;
+    })
     .join('');
 
   const stripeButtons = plan.payable
@@ -257,7 +296,7 @@ function confirmationPage(order: Order | null): string {
   const rows = order.lines
     .map(
       (line) =>
-        `<li><span>${escapeHtml(line.name)} × ${line.quantity}</span><span>${formatPrice(line.unitPriceCents * line.quantity)}</span></li>`,
+        `<li><span>${escapeHtml(line.name)} × ${line.quantity}</span><span>${formatPrice(line.paidCents ?? line.unitPriceCents * line.quantity)}</span></li>`,
     )
     .join('');
   return `<section class="panel confirm">

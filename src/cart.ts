@@ -1,4 +1,4 @@
-import type { CartLine, Product } from './types';
+import type { CartLine, Product, QuantityPromo } from './types';
 
 export const MAX_QUANTITY = 99;
 
@@ -39,14 +39,49 @@ export function cartCount(cart: CartLine[]): number {
   return cart.reduce((total, line) => total + line.quantity, 0);
 }
 
+export function activePromo(promo: QuantityPromo | null | undefined): QuantityPromo | null {
+  if (!promo || !promo.label.trim() || promo.buy < 1 || promo.free < 1) return null;
+  return promo;
+}
+
+/** Nombre d’unités offertes. Pour 4 + 1, une unité est offerte toutes les 5. */
+export function freeQuantity(quantity: number, promo: QuantityPromo | null | undefined): number {
+  const offer = activePromo(promo);
+  if (!offer || quantity < 1) return 0;
+  const group = offer.buy + offer.free;
+  return Math.floor(quantity / group) * offer.free;
+}
+
+export function payableCents(
+  quantity: number,
+  unitCents: number,
+  promo: QuantityPromo | null | undefined,
+): number {
+  const free = freeQuantity(quantity, promo);
+  return Math.max(0, quantity - free) * unitCents;
+}
+
+/** Unités encore à ajouter pour obtenir la prochaine offre. 0 si rien à proposer. */
+export function missingForFreeGift(
+  quantity: number,
+  promo: QuantityPromo | null | undefined,
+): number {
+  const offer = activePromo(promo);
+  if (!offer || quantity < 1) return 0;
+  const group = offer.buy + offer.free;
+  const remainder = quantity % group;
+  if (remainder === 0) return 0;
+  return group - remainder;
+}
+
 export function cartTotalCents(
   cart: CartLine[],
-  catalog: Pick<Product, 'id' | 'priceCents'>[],
+  catalog: Pick<Product, 'id' | 'priceCents' | 'promo'>[],
 ): number {
   return cart.reduce((total, line) => {
     const product = catalog.find((item) => item.id === line.productId);
     if (!product) return total;
-    return total + product.priceCents * line.quantity;
+    return total + payableCents(line.quantity, product.priceCents, product.promo);
   }, 0);
 }
 

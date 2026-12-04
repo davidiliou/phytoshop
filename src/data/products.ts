@@ -12,6 +12,7 @@ import type { Product } from '../types';
  *   le PNG sert de repli.
  * - `stripePaymentLink` : laissez `''` pour la commande simulée,
  *   ou collez un Payment Link Stripe de test.
+ * - `promo` : offre du type « 4 achetées, 1 offerte ». Mettez `null` pour la couper.
  */
 export const products: Product[] = [
   {
@@ -23,6 +24,7 @@ export const products: Product[] = [
     priceCents: 20,
     image: '/images/phytopower.png',
     stripePaymentLink: '',
+    promo: { label: 'BLACK FRIDAY', buy: 4, free: 1 },
   },
   {
     id: 'phytoboomer',
@@ -33,6 +35,7 @@ export const products: Product[] = [
     priceCents: 49999,
     image: '/images/phytoboomer.png',
     stripePaymentLink: '',
+    promo: null,
   },
 ];
 
