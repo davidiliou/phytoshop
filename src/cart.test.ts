@@ -31,9 +31,9 @@ describe('panier', () => {
   });
 
   it('additionne 499,99 € et trois sucettes à 0,20 €', () => {
-    const robot = products.find((product) => product.id === 'phytoboomeur');
+    const robot = products.find((product) => product.id === 'phytoboomer');
     expect(robot?.priceCents).toBe(49999);
-    const cart = addToCart(addToCart(emptyCart(), 'phytoboomeur', 1), 'phytopower', 3);
+    const cart = addToCart(addToCart(emptyCart(), 'phytoboomer', 1), 'phytopower', 3);
     expect(cartTotalCents(cart, products)).toBe(49999 + 60);
     expect(formatPrice(49999).replace(/\s/g, ' ')).toBe('499,99 €');
     expect(formatPrice(50059).replace(/\s/g, ' ')).toBe('500,59 €');

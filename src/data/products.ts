@@ -25,13 +25,13 @@ export const products: Product[] = [
     stripePaymentLink: '',
   },
   {
-    id: 'phytoboomeur',
-    name: 'Phytoboomeur',
+    id: 'phytoboomer',
+    name: 'Phytoboomer',
     shortDescription: 'Un robot au boulot, des grands-parents au repos !',
     description:
-      'Phytoboomeur a une allure humaine, un sourire large et aucune envie de râler. Il passe l’aspirateur, fait les courses et range la cuisine à la place des aînés. Son slogan : « Un robot au boulot, des grands-parents au repos ! ». Les grands-parents gardent le canapé, le thé et les histoires. Phytoboomeur s’occupe du reste.',
+      'Phytoboomer a une allure humaine, un sourire large et aucune envie de râler. Il passe l’aspirateur, fait les courses et range la cuisine à la place des aînés. Son slogan : « Un robot au boulot, des grands-parents au repos ! ». Les grands-parents gardent le canapé, le thé et les histoires. Phytoboomer s’occupe du reste.',
     priceCents: 49999,
-    image: '/images/phytoboomeur.png',
+    image: '/images/phytoboomer.png',
     stripePaymentLink: '',
   },
 ];

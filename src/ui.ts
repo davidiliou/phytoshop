@@ -21,8 +21,8 @@ export function displayLines(cart: CartLine[], catalog: Product[]): DisplayLine[
 const ALT: Record<string, string> = {
   phytopower:
     'Sucette bleue Phytopower dans son emballage, devant un lac de montagne et une cascade',
-  phytoboomeur:
-    'Robot humanoïde souriant Phytoboomeur qui passe l’aspirateur et porte un sac de courses',
+  phytoboomer:
+    'Robot humanoïde souriant Phytoboomer qui passe l’aspirateur et porte un sac de courses',
 };
 
 function image(product: Product, sizes: string, priority = false): string {
@@ -32,7 +32,7 @@ function image(product: Product, sizes: string, priority = false): string {
   const alt = escapeHtml(ALT[product.id] ?? product.name);
   const loading = priority ? 'eager' : 'lazy';
   const fetchPriority = priority ? ' fetchpriority="high"' : '';
-  if (product.id === 'phytopower' || product.id === 'phytoboomeur') {
+  if (product.id === 'phytopower' || product.id === 'phytoboomer') {
     return `<picture>
       <source type="image/webp" srcset="/images/${product.id}-320.webp 320w, /images/${product.id}-640.webp 640w, /images/${product.id}-1024.webp 1024w" sizes="${sizes}" />
       <img class="photo" src="${escapeHtml(product.image)}" alt="${alt}" width="1024" height="1024" decoding="async" loading="${loading}"${fetchPriority} />
@@ -104,7 +104,7 @@ function homePage(catalog: Product[]): string {
     <div>
       <p class="eyebrow">PhytoShop</p>
       <h1>Le goût de la force</h1>
-      <p class="lede">Phytopower, la sucette à 0,20&nbsp;€, et Phytoboomeur, le robot qui laisse les grands-parents au repos.</p>
+      <p class="lede">Phytopower, la sucette à 0,20&nbsp;€, et Phytoboomer, le robot qui laisse les grands-parents au repos.</p>
       <a class="button" href="#catalogue">Voir le catalogue</a>
     </div>
     ${heroVisual}

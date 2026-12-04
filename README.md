@@ -1,6 +1,6 @@
 # PhytoShop
 
-Petite boutique en ligne, deux produits. **Phytopower**, une sucette bleue à 0,20 €, slogan « Le goût de la force ». **Phytoboomeur**, un robot humanoïde à 499,99 €, slogan « Un robot au boulot, des grands-parents au repos ! ».
+Petite boutique en ligne, deux produits. **Phytopower**, une sucette bleue à 0,20 €, slogan « Le goût de la force ». **Phytoboomer**, un robot humanoïde à 499,99 €, slogan « Un robot au boulot, des grands-parents au repos ! ».
 
 Le dépôt GitHub et le service Render s’appellent `phytoshop`. Le nom affiché de la boutique est PhytoShop.
 
@@ -55,16 +55,16 @@ src/main.ts                       Clics, panier, navigation
 src/style.css                     Apparence
 ```
 
-Les adresses (`/`, `/produit/phytopower`, `/produit/phytoboomeur`, `/panier`, `/commande`) sont gérées dans le navigateur. Au rafraîchissement, Render renvoie `index.html` (règle dans `render.yaml`).
+Les adresses (`/`, `/produit/phytopower`, `/produit/phytoboomer`, `/panier`, `/commande`) sont gérées dans le navigateur. Au rafraîchissement, Render renvoie `index.html` (règle dans `render.yaml`).
 
 ## Changer les produits
 
-Ouvrez `src/data/products.ts`. Le tableau `products` contient Phytopower et Phytoboomeur. Pour un produit de plus, copiez un bloc, collez-le à la suite, et changez `id`, textes, prix et image. La grille du catalogue s’adapte toute seule.
+Ouvrez `src/data/products.ts`. Le tableau `products` contient Phytopower et Phytoboomer. Pour un produit de plus, copiez un bloc, collez-le à la suite, et changez `id`, textes, prix et image. La grille du catalogue s’adapte toute seule.
 
 - `name`, `shortDescription`, `description` : textes affichés.
 - `priceCents` : prix en **centimes**. `20` = 0,20 €. `49999` = 499,99 €. On évite les nombres à virgule : 499,99 + 3 × 0,20 doit faire 500,59 €, pas un centime à côté.
-- `image` : chemin sous `public/`. Exemple : mettez `photo.jpg` dans `public/images/`, puis `image: '/images/photo.jpg'`. Phytopower et Phytoboomeur sont servis en WebP (320, 640 et 1024 px) ; le PNG du même nom est le repli.
-- `id` : identifiant stable, sans espace (`phytopower`, `phytoboomeur`). L’adresse de la fiche est `/produit/` + cet id.
+- `image` : chemin sous `public/`. Exemple : mettez `photo.jpg` dans `public/images/`, puis `image: '/images/photo.jpg'`. Phytopower et Phytoboomer sont servis en WebP (320, 640 et 1024 px) ; le PNG du même nom est le repli.
+- `id` : identifiant stable, sans espace (`phytopower`, `phytoboomer`). L’adresse de la fiche est `/produit/` + cet id.
 
 ## Liens Stripe (mode test)
 
