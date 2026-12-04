@@ -1,10 +1,10 @@
 # PhytoShop
 
-Petite boutique en ligne. Le seul produit est **Phytopower**, une sucette bleue à 0,20 €. Son slogan : « Le goût de la force ». Elle permet de reprendre de l’énergie.
+Petite boutique en ligne, deux produits. **Phytopower**, une sucette bleue à 0,20 €, slogan « Le goût de la force ». **Phytoboomeur**, un robot humanoïde à 499,99 €, slogan « Un robot au boulot, des grands-parents au repos ! ».
 
 Le dépôt GitHub et le service Render s’appellent `phytoshop`. Le nom affiché de la boutique est PhytoShop.
 
-Le projet sert de base aux stagiaires : on le personnalise dans GitHub Codespaces, puis on le publie sur Render. Le site affiche un en-tête, le produit, sa fiche, un panier (ajout, retrait, quantité, total) enregistré dans le navigateur, et une étape de commande. Il n’y a pas de backend.
+Le projet sert de base aux stagiaires : on le personnalise dans GitHub Codespaces, puis on le publie sur Render. Le site affiche un en-tête, les deux produits, une fiche chacun, un panier (ajout, retrait, quantité, total) enregistré dans le navigateur, et une étape de commande. Il n’y a pas de backend.
 
 ## Pourquoi TypeScript sans framework
 
@@ -46,7 +46,7 @@ Le site se recharge quand vous enregistrez un fichier.
 .devcontainer/devcontainer.json   Codespaces : Node 22, npm install, port 5173
 render.yaml                       Déploiement Render (site statique, nom phytoshop)
 index.html                        Page unique
-public/images/                    Photo de Phytopower (WebP + PNG de repli)
+public/images/                    Photos et illustrations (WebP + PNG de repli)
 src/data/products.ts              Le catalogue : nom, prix, image, lien Stripe
 src/cart.ts                       Calculs du panier (testés, en centimes)
 src/checkout.ts                   Liens Stripe et commande simulée
@@ -55,16 +55,16 @@ src/main.ts                       Clics, panier, navigation
 src/style.css                     Apparence
 ```
 
-Les adresses (`/`, `/produit/phytopower`, `/panier`, `/commande`) sont gérées dans le navigateur. Au rafraîchissement, Render renvoie `index.html` (règle dans `render.yaml`).
+Les adresses (`/`, `/produit/phytopower`, `/produit/phytoboomeur`, `/panier`, `/commande`) sont gérées dans le navigateur. Au rafraîchissement, Render renvoie `index.html` (règle dans `render.yaml`).
 
 ## Changer les produits
 
-Ouvrez `src/data/products.ts`. Il n’y a **qu’une sucette** pour l’instant. Le tableau `products` accepte d’autres fiches : pour un deuxième produit, copiez le bloc existant, collez-le à la suite, et changez `id`, textes, prix et image. La grille du catalogue s’adapte toute seule.
+Ouvrez `src/data/products.ts`. Le tableau `products` contient Phytopower et Phytoboomeur. Pour un produit de plus, copiez un bloc, collez-le à la suite, et changez `id`, textes, prix et image. La grille du catalogue s’adapte toute seule.
 
 - `name`, `shortDescription`, `description` : textes affichés.
-- `priceCents` : prix en **centimes**. `20` = 0,20 €. On évite les nombres à virgule, qui arrondissent mal (0,20 × 3 n’est pas toujours 0,60 en JavaScript).
-- `image` : chemin sous `public/`. Exemple : mettez `photo.jpg` dans `public/images/`, puis `image: '/images/photo.jpg'`. La photo de Phytopower est servie en WebP (320, 640 et 1024 px) ; `phytopower.png` est le repli.
-- `id` : identifiant stable, sans espace (`phytopower`). L’adresse de la fiche est `/produit/` + cet id.
+- `priceCents` : prix en **centimes**. `20` = 0,20 €. `49999` = 499,99 €. On évite les nombres à virgule : 499,99 + 3 × 0,20 doit faire 500,59 €, pas un centime à côté.
+- `image` : chemin sous `public/`. Exemple : mettez `photo.jpg` dans `public/images/`, puis `image: '/images/photo.jpg'`. Phytopower et Phytoboomeur sont servis en WebP (320, 640 et 1024 px) ; le PNG du même nom est le repli.
+- `id` : identifiant stable, sans espace (`phytopower`, `phytoboomeur`). L’adresse de la fiche est `/produit/` + cet id.
 
 ## Liens Stripe (mode test)
 
@@ -107,7 +107,7 @@ Sur GitHub : **Compare & pull request**, décrivez le changement, puis ouvrez la
 
 ## Idées d’exercices
 
-1. Ajouter un deuxième produit dans `src/data/products.ts` (id, texte, prix en centimes, image) et vérifier la fiche, le panier et le total.
+1. Ajouter un troisième produit dans `src/data/products.ts` (id, texte, prix en centimes, image) et vérifier la fiche, le panier et le total.
 2. Changer les bleus dans `:root` au début de `src/style.css`.
 3. Ajouter un champ `format` (par exemple « sachet de 10 ») et l’afficher sur la fiche.
 4. Coller un Payment Link de test et contrôler que le bouton Stripe apparaît.
