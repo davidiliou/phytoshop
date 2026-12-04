@@ -1,6 +1,13 @@
 import './style.css';
 import { products } from './data/products';
-import { addToCart, cartTotalCents, changeQuantity, payableCents, removeFromCart } from './cart';
+import {
+  addToCart,
+  cartTotalCents,
+  changeQuantity,
+  giftLines,
+  payableCents,
+  removeFromCart,
+} from './cart';
 import { createOrderId, validateCustomer } from './checkout';
 import { parseRoute } from './router';
 import { loadCart, loadOrder, saveCart, saveOrder } from './storage';
@@ -117,19 +124,28 @@ document.addEventListener('submit', (event) => {
       createdAt: new Date().toISOString(),
       customerName: name.trim(),
       email: email.trim(),
-      lines: cart.flatMap((line) => {
-        const product = products.find((item) => item.id === line.productId);
-        if (!product) return [];
-        return [
-          {
-            productId: product.id,
-            name: product.name,
-            quantity: line.quantity,
-            unitPriceCents: product.priceCents,
-            paidCents: payableCents(line.quantity, product.priceCents, product.promo),
-          },
-        ];
-      }),
+      lines: [
+        ...cart.flatMap((line) => {
+          const product = products.find((item) => item.id === line.productId);
+          if (!product) return [];
+          return [
+            {
+              productId: product.id,
+              name: product.name,
+              quantity: line.quantity,
+              unitPriceCents: product.priceCents,
+              paidCents: payableCents(line.quantity, product.priceCents, product.promo),
+            },
+          ];
+        }),
+        ...giftLines(cart, products).map((gift) => ({
+          productId: `cadeau-${gift.name}`,
+          name: `${gift.name} offert`,
+          quantity: gift.quantity,
+          unitPriceCents: 0,
+          paidCents: 0,
+        })),
+      ],
       totalCents: cartTotalCents(cart, products),
       mode: 'simulee',
     };

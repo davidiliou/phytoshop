@@ -6,11 +6,13 @@ import {
   changeQuantity,
   emptyCart,
   freeQuantity,
+  giftLines,
   missingForFreeGift,
   parseCart,
   payableCents,
   pruneCart,
   removeFromCart,
+  saleUnitCents,
   setQuantity,
 } from './cart';
 import { products } from './data/products';
@@ -42,11 +44,32 @@ describe('offre 4 achetées, 1 offerte', () => {
     expect(missingForFreeGift(3, promo)).toBe(2);
   });
 
-  it('se coupe si la promo est nulle, et n’affecte pas le robot', () => {
+  it('se coupe si la promo est nulle', () => {
     expect(payableCents(5, 20, null)).toBe(100);
     expect(freeQuantity(10, null)).toBe(0);
-    const cart = addToCart(addToCart(emptyCart(), 'phytoboomer', 2), 'phytopower', 5);
-    expect(cartTotalCents(cart, products)).toBe(49999 * 2 + 80);
+  });
+});
+
+describe('offre −20 % et slip de vieux', () => {
+  const promo = { label: 'BLACK FRIDAY', percentOff: 20, giftName: 'Slip de vieux' };
+
+  it('arrondit 499,99 € à 399,99 €, et 2 robots à 799,98 €', () => {
+    expect(saleUnitCents(49999, promo)).toBe(39999);
+    expect(payableCents(1, 49999, promo)).toBe(39999);
+    expect(payableCents(2, 49999, promo)).toBe(79998);
+    expect(formatPrice(39999).replace(/\s/g, ' ')).toBe('399,99 €');
+    expect(formatPrice(79998).replace(/\s/g, ' ')).toBe('799,98 €');
+    expect(payableCents(1, 49999, null)).toBe(49999);
+  });
+
+  it('ajoute le robot soldé à 5 sucettes : 400,79 €, et un slip par robot', () => {
+    const cart = addToCart(addToCart(emptyCart(), 'phytoboomer', 1), 'phytopower', 5);
+    expect(cartTotalCents(cart, products)).toBe(39999 + 80);
+    expect(formatPrice(40079).replace(/\s/g, ' ')).toBe('400,79 €');
+    expect(giftLines(cart, products)).toEqual([{ name: 'Slip de vieux', quantity: 1 }]);
+    const two = setQuantity(cart, 'phytoboomer', 2);
+    expect(giftLines(two, products)).toEqual([{ name: 'Slip de vieux', quantity: 2 }]);
+    expect(cartTotalCents(two, products)).toBe(79998 + 80);
   });
 });
 
@@ -69,9 +92,9 @@ describe('panier', () => {
     const robot = products.find((product) => product.id === 'phytoboomer');
     expect(robot?.priceCents).toBe(49999);
     const cart = addToCart(addToCart(emptyCart(), 'phytoboomer', 1), 'phytopower', 3);
-    expect(cartTotalCents(cart, products)).toBe(49999 + 60);
+    expect(cartTotalCents(cart, products)).toBe(39999 + 60);
     expect(formatPrice(49999).replace(/\s/g, ' ')).toBe('499,99 €');
-    expect(formatPrice(50059).replace(/\s/g, ' ')).toBe('500,59 €');
+    expect(formatPrice(40059).replace(/\s/g, ' ')).toBe('400,59 €');
     expect(cartCount(cart)).toBe(4);
   });
 

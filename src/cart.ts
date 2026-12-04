@@ -1,4 +1,4 @@
-import type { CartLine, Product, QuantityPromo } from './types';
+import type { CartLine, PercentPromo, Product, ProductPromo, QuantityPromo } from './types';
 
 export const MAX_QUANTITY = 99;
 
@@ -39,13 +39,29 @@ export function cartCount(cart: CartLine[]): number {
   return cart.reduce((total, line) => total + line.quantity, 0);
 }
 
-export function activePromo(promo: QuantityPromo | null | undefined): QuantityPromo | null {
-  if (!promo || !promo.label.trim() || promo.buy < 1 || promo.free < 1) return null;
+export function activePromo(promo: ProductPromo | null | undefined): QuantityPromo | null {
+  if (!promo || !('buy' in promo) || !promo.label.trim() || promo.buy < 1 || promo.free < 1) {
+    return null;
+  }
   return promo;
 }
 
+export function activePercent(promo: ProductPromo | null | undefined): PercentPromo | null {
+  if (!promo || !('percentOff' in promo) || !promo.label.trim()) return null;
+  if (promo.percentOff < 1 || promo.percentOff > 100) return null;
+  return promo;
+}
+
+/** Prix unitaire après −N %, arrondi au centime le plus proche. */
+export function saleUnitCents(unitCents: number, promo: ProductPromo | null | undefined): number {
+  const offer = activePercent(promo);
+  if (!offer) return unitCents;
+  const discount = Math.round((unitCents * offer.percentOff) / 100);
+  return unitCents - discount;
+}
+
 /** Nombre d’unités offertes. Pour 4 + 1, une unité est offerte toutes les 5. */
-export function freeQuantity(quantity: number, promo: QuantityPromo | null | undefined): number {
+export function freeQuantity(quantity: number, promo: ProductPromo | null | undefined): number {
   const offer = activePromo(promo);
   if (!offer || quantity < 1) return 0;
   const group = offer.buy + offer.free;
@@ -55,16 +71,31 @@ export function freeQuantity(quantity: number, promo: QuantityPromo | null | und
 export function payableCents(
   quantity: number,
   unitCents: number,
-  promo: QuantityPromo | null | undefined,
+  promo: ProductPromo | null | undefined,
 ): number {
+  if (activePercent(promo)) return saleUnitCents(unitCents, promo) * quantity;
   const free = freeQuantity(quantity, promo);
   return Math.max(0, quantity - free) * unitCents;
+}
+
+export interface GiftLine {
+  name: string;
+  quantity: number;
+}
+
+export function giftLines(cart: CartLine[], catalog: Pick<Product, 'id' | 'promo'>[]): GiftLine[] {
+  return cart.flatMap((line) => {
+    const product = catalog.find((item) => item.id === line.productId);
+    const offer = product ? activePercent(product.promo) : null;
+    if (!offer?.giftName.trim() || line.quantity < 1) return [];
+    return [{ name: offer.giftName.trim(), quantity: line.quantity }];
+  });
 }
 
 /** Unités encore à ajouter pour obtenir la prochaine offre. 0 si rien à proposer. */
 export function missingForFreeGift(
   quantity: number,
-  promo: QuantityPromo | null | undefined,
+  promo: ProductPromo | null | undefined,
 ): number {
   const offer = activePromo(promo);
   if (!offer || quantity < 1) return 0;

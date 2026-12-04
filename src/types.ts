@@ -1,12 +1,23 @@
 /**
- * Offre sur la quantité. `null` dans le catalogue pour la désactiver.
- * Exemple : buy 4 et free 1 → 4 achetées, 1 offerte.
+ * Offre sur la quantité. Exemple : buy 4 et free 1 → 4 achetées, 1 offerte.
+ * `null` dans le catalogue pour tout désactiver.
  */
 export interface QuantityPromo {
   label: string;
   buy: number;
   free: number;
 }
+
+/** Réduction en pourcentage et un cadeau par article. */
+export interface PercentPromo {
+  label: string;
+  /** 20 signifie −20 %. */
+  percentOff: number;
+  /** Nom du cadeau, par exemple « Slip de vieux ». */
+  giftName: string;
+}
+
+export type ProductPromo = QuantityPromo | PercentPromo;
 
 /** Un produit du catalogue. Modifiez les fiches dans `src/data/products.ts`. */
 export interface Product {
@@ -24,7 +35,7 @@ export interface Product {
    */
   stripePaymentLink: string;
   /** `null` pour ne pas appliquer d’offre. */
-  promo: QuantityPromo | null;
+  promo: ProductPromo | null;
 }
 
 export interface CartLine {

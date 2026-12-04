@@ -1,4 +1,12 @@
-import { cartCount, cartTotalCents, freeQuantity, missingForFreeGift, payableCents } from './cart';
+import {
+  activePercent,
+  cartCount,
+  cartTotalCents,
+  freeQuantity,
+  missingForFreeGift,
+  payableCents,
+  saleUnitCents,
+} from './cart';
 import { isConfiguredStripeLink, planCheckout } from './checkout';
 import { escapeHtml, formatPrice } from './format';
 import { productPath } from './router';
@@ -91,6 +99,29 @@ ${flash}
 </footer>`;
 }
 
+function unitPriceHtml(line: DisplayLine): string {
+  const sale = saleUnitCents(line.product.priceCents, line.product.promo);
+  if (sale === line.product.priceCents) return `${formatPrice(line.product.priceCents)} l’unité`;
+  return `<s class="old-price">${formatPrice(line.product.priceCents)}</s> ${formatPrice(sale)} l’unité`;
+}
+
+function percentDeal(line: DisplayLine): string {
+  const offer = activePercent(line.product.promo);
+  if (!offer) return '';
+  const saved = line.product.priceCents * line.quantity - line.lineCents;
+  return `<p class="deal">−${offer.percentOff} % − ${formatPrice(saved)}</p>`;
+}
+
+function giftMarkup(lines: DisplayLine[]): string {
+  return lines
+    .flatMap((line) => {
+      const offer = activePercent(line.product.promo);
+      if (!offer?.giftName.trim()) return [];
+      return `<li class="gift-row">×${line.quantity} ${escapeHtml(offer.giftName.trim())} offert — 0,00 €</li>`;
+    })
+    .join('');
+}
+
 function offerLine(line: DisplayLine, asItem = false): string {
   if (line.freeQuantity < 1) return '';
   const noun = line.freeQuantity > 1 ? 'sucettes offertes' : 'sucette offerte';
@@ -100,14 +131,34 @@ function offerLine(line: DisplayLine, asItem = false): string {
 }
 
 function promoRibbon(product: Product): string {
-  if (!product.promo?.label.trim() || product.promo.buy < 1 || product.promo.free < 1) return '';
-  return `<p class="bf-badge">${escapeHtml(product.promo.label)}</p>`;
+  const promo = product.promo;
+  if (!promo?.label.trim()) return '';
+  if ('percentOff' in promo) {
+    return promo.percentOff >= 1 ? `<p class="bf-badge">${escapeHtml(promo.label)}</p>` : '';
+  }
+  if (promo.buy < 1 || promo.free < 1) return '';
+  return `<p class="bf-badge">${escapeHtml(promo.label)}</p>`;
 }
 
 function promoBanner(product: Product): string {
-  if (!product.promo?.label.trim() || product.promo.buy < 1 || product.promo.free < 1) return '';
-  const offered = product.promo.free > 1 ? `${product.promo.free} offertes` : '1 offerte';
-  return `<p class="bf-banner">${escapeHtml(product.promo.label)} <span>${product.promo.buy} achetées, ${offered}</span></p>`;
+  const promo = product.promo;
+  if (!promo?.label.trim()) return '';
+  if ('percentOff' in promo) {
+    if (promo.percentOff < 1) return '';
+    const gift = promo.giftName.trim().toLocaleLowerCase('fr-FR');
+    return `<p class="bf-banner">${escapeHtml(promo.label)} <span>−${promo.percentOff} % · un ${escapeHtml(gift)} offert</span></p>`;
+  }
+  if (promo.buy < 1 || promo.free < 1) return '';
+  const offered = promo.free > 1 ? `${promo.free} offertes` : '1 offerte';
+  return `<p class="bf-banner">${escapeHtml(promo.label)} <span>${promo.buy} achetées, ${offered}</span></p>`;
+}
+
+function priceHtml(product: Product, large = false): string {
+  const klass = large ? 'price price-lg' : 'price';
+  const percent = activePercent(product.promo);
+  if (!percent) return `<p class="${klass}">${formatPrice(product.priceCents)}</p>`;
+  const sale = saleUnitCents(product.priceCents, product.promo);
+  return `<p class="${klass}"><s class="old-price">${formatPrice(product.priceCents)}</s> ${formatPrice(sale)}</p>`;
 }
 
 function homePage(catalog: Product[]): string {
@@ -121,7 +172,7 @@ function homePage(catalog: Product[]): string {
         <div class="card-body">
           <h3><a href="${productPath(product.id)}" data-nav>${escapeHtml(product.name)}</a></h3>
           <p>${escapeHtml(product.shortDescription)}</p>
-          <p class="price">${formatPrice(product.priceCents)}</p>
+          ${priceHtml(product)}
           ${promoBanner(product)}
           <div class="card-actions">
             <a class="button button-ghost" href="${productPath(product.id)}" data-nav>Voir la fiche</a>
@@ -164,7 +215,7 @@ function productPage(product: Product): string {
     ${visual}
     <div>
       <h1>${escapeHtml(product.name)}</h1>
-      <p class="price price-lg">${formatPrice(product.priceCents)}</p>
+      ${priceHtml(product, true)}
       ${promoBanner(product)}
       <p class="description">${escapeHtml(product.description)}</p>
       <form class="buy" data-form="add-to-cart">
@@ -193,7 +244,8 @@ function cartPage(lines: DisplayLine[], total: number): string {
         ${image(line.product, '120px')}
         <div>
           <h2><a href="${productPath(line.product.id)}" data-nav>${escapeHtml(line.product.name)}</a></h2>
-          <p>${formatPrice(line.product.priceCents)} l’unité</p>
+          <p>${unitPriceHtml(line)}</p>
+          ${percentDeal(line)}
           <div class="qty">
             <button type="button" data-action="dec" data-product-id="${escapeHtml(line.product.id)}" aria-label="Diminuer la quantité">−</button>
             <span>${line.quantity}</span>
@@ -212,7 +264,7 @@ function cartPage(lines: DisplayLine[], total: number): string {
 
   return `<section class="panel">
     <h1>Votre panier</h1>
-    <ul class="cart-list">${rows}</ul>
+    <ul class="cart-list">${rows}${giftMarkup(lines)}</ul>
     <p class="total"><span>Total</span> <strong>${formatPrice(total)}</strong></p>
     <div class="card-actions">
       <a class="button button-ghost" href="/" data-nav>Continuer</a>
