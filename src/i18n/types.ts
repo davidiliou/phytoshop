@@ -11,7 +11,7 @@ export interface Messages {
   footer: string;
   hero: {
     title: string;
-    lede: (lollipopPrice: string, shoePrice: string) => string;
+    lede: (lollipopPrice: string, shoePrice: string, briefsPrice: string) => string;
     cta: string;
   };
   catalog: { title: string; empty: string };
@@ -31,16 +31,21 @@ export interface Messages {
     phytoboomerLong: string;
     phytoviteShort: string;
     phytoviteLong: string;
+    phytofreshShort: string;
+    phytofreshLong: string;
     altPhytopower: string;
     altPhytoboomer: string;
     altPhytovite: string;
+    altPhytofresh: string;
   };
   promo: {
     badge: string;
     buyGet: (buy: number, free: number) => string;
+    buyGetItem: (buy: number, free: number) => string;
     percentGift: (percent: number) => string;
     percentOnly: (percent: number) => string;
     addOneFree: string;
+    addOneFreeItem: string;
   };
   cart: {
     title: string;
@@ -55,6 +60,7 @@ export interface Messages {
     perUnitSale: (oldPrice: string, sale: string) => string;
     percentDeal: (percent: number, amount: string) => string;
     freeLollipop: (count: number, amount: string) => string;
+    freeProduct: (count: number, name: string, amount: string) => string;
     gift: (count: number, amount: string) => string;
     codeTitle: string;
     codeLabel: string;

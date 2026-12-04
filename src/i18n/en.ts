@@ -11,8 +11,8 @@ export const en: Messages = {
   footer: 'PhytoShop. Without a Stripe Payment Link, checkout stays simulated.',
   hero: {
     title: 'The taste of strength',
-    lede: (lollipop, shoes) =>
-      `Phytopower at ${lollipop}, Phytoboomer for grandparents, and Phytovite at ${shoes}: they run faster than their shadow.`,
+    lede: (lollipop, shoes, briefs) =>
+      `Phytopower at ${lollipop}, Phytoboomer for grandparents, Phytovite at ${shoes}, and Phytofresh at ${briefs}: it keeps you fresh, even in the heat of the action.`,
     cta: 'See the catalogue',
   },
   catalog: {
@@ -44,13 +44,20 @@ export const en: Messages = {
       'Phytoboomer poster: a white and blue humanoid robot helping an elderly woman, with scenes of walking, cooking, and bathroom help',
     altPhytovite:
       'Pair of white and blue Phytovite sneakers with a neon yellow lightning bolt on the side and large blue and white wings, on a light gray background',
+    phytofreshShort: 'Keeps you fresh, even in the heat of the action',
+    phytofreshLong:
+      'Phytofresh is a blue and neon-yellow anti-perspirant boxer brief, with PHYTOFRESH across the waistband. Its slogan: “Keeps you fresh, even in the heat of the action.” It stays dry when the effort rises. Sold individually.',
+    altPhytofresh:
+      'Blue and neon-yellow Phytofresh boxer briefs with PHYTOFRESH in neon yellow on the waistband, on a white background',
   },
   promo: {
     badge: 'BLACK FRIDAY',
     buyGet: (buy, free) => `Buy ${buy}, get ${free} free`,
+    buyGetItem: (buy, free) => `Buy ${buy}, get ${free} free`,
     percentGift: (percent) => `−${percent}% · a pair of grandpa underwear free`,
     percentOnly: (percent) => `−${percent}%`,
     addOneFree: 'Add 1 more, it’s free.',
+    addOneFreeItem: 'Add 1 more, it’s free.',
   },
   cart: {
     title: 'Your cart',
@@ -66,6 +73,8 @@ export const en: Messages = {
     percentDeal: (percent, amount) => `−${percent}% − ${amount}`,
     freeLollipop: (count, amount) =>
       count > 1 ? `${count} free lollipops − ${amount}` : `1 free lollipop − ${amount}`,
+    freeProduct: (count, name, amount) =>
+      count > 1 ? `${count} ${name} free − ${amount}` : `1 ${name} free − ${amount}`,
     gift: (count, amount) => `×${count} Grandpa underwear free — ${amount}`,
     codeTitle: 'Promo code',
     codeLabel: 'Promo code',

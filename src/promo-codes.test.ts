@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addToCart, cartTotalCents, emptyCart } from './cart';
+import { addToCart, cartTotalCents, emptyCart, setQuantity } from './cart';
 import { products } from './data/products';
 import { formatPrice } from './format';
 import { codeDiscountCents, findPromoCode, promoCodes, totalAfterCode } from './promo-codes';
@@ -45,5 +45,15 @@ describe('code Phytonoël10', () => {
     const three = addToCart(both, 'phytovite', 1);
     expect(cartTotalCents(three, products)).toBe(48078);
     expect(totalAfterCode(48078, code)).toBe(43270);
+
+    const briefs = setQuantity(emptyCart(), 'phytofresh', 3);
+    expect(cartTotalCents(briefs, products)).toBe(1798);
+    expect(codeDiscountCents(1798, 10)).toBe(180);
+    expect(totalAfterCode(1798, code)).toBe(1618);
+    expect(formatPrice(1618).replace(/\s/g, ' ')).toBe('16,18 €');
+    const six = setQuantity(emptyCart(), 'phytofresh', 6);
+    expect(cartTotalCents(six, products)).toBe(3596);
+    expect(totalAfterCode(3596, code)).toBe(3236);
+    expect(formatPrice(3236).replace(/\s/g, ' ')).toBe('32,36 €');
   });
 });

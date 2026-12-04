@@ -11,8 +11,8 @@ export const zh: Messages = {
   footer: 'PhytoShop。没有 Stripe 付款链接时，订单只是模拟的。',
   hero: {
     title: '力量的味道',
-    lede: (lollipop, shoes) =>
-      `Phytopower ${lollipop}，Phytoboomer 让爷爷奶奶休息，Phytovite ${shoes}：跑得比影子还快。`,
+    lede: (lollipop, shoes, briefs) =>
+      `Phytopower ${lollipop}，Phytoboomer 让爷爷奶奶休息，Phytovite ${shoes}，Phytofresh ${briefs}：即使在激烈时刻也保持清爽。`,
     cta: '查看目录',
   },
   catalog: { title: '目录', empty: '目录是空的。请在 src/data/products.ts 里添加商品。' },
@@ -39,13 +39,19 @@ export const zh: Messages = {
     altPhytoboomer:
       'Phytoboomer 海报：白蓝相间的人形机器人帮助一位老奶奶，画面包括行走、做饭和如厕协助',
     altPhytovite: '白蓝相间的 Phytovite 跑鞋，鞋侧有荧光黄闪电，带着蓝白大翅膀，浅灰背景',
+    phytofreshShort: '即使在激烈时刻，也保持清爽',
+    phytofreshLong:
+      'Phytofresh 是一条蓝与荧光黄的排汗平角内裤，腰带上写着 PHYTOFRESH。口号是「即使在激烈时刻，也保持清爽」。用力时也保持干爽。按条出售。',
+    altPhytofresh: '蓝与荧光黄的 Phytofresh 平角内裤，腰带上有荧光黄 PHYTOFRESH，白底',
   },
   promo: {
     badge: '黑色星期五',
     buyGet: (buy, free) => `买 ${buy} 赠 ${free}`,
+    buyGetItem: (buy, free) => `买 ${buy} 赠 ${free}`,
     percentGift: (percent) => `−${percent}% · 赠送一条老头内裤`,
     percentOnly: (percent) => `−${percent}%`,
     addOneFree: '再加 1 支，这支免费。',
+    addOneFreeItem: '再加 1 条，这条免费。',
   },
   cart: {
     title: '您的购物车',
@@ -60,6 +66,7 @@ export const zh: Messages = {
     perUnitSale: (oldPrice, sale) => `${oldPrice} ${sale} 每件`,
     percentDeal: (percent, amount) => `−${percent}% − ${amount}`,
     freeLollipop: (count, amount) => `赠送 ${count} 支棒棒糖 − ${amount}`,
+    freeProduct: (count, name, amount) => `赠送 ${count} 条 ${name} − ${amount}`,
     gift: (count, amount) => `×${count} 赠送老头内裤 — ${amount}`,
     codeTitle: '优惠码',
     codeLabel: '优惠码',

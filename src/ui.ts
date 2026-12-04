@@ -45,6 +45,7 @@ function productAlt(id: string, name: string): string {
   if (id === 'phytopower') return text.copy.altPhytopower;
   if (id === 'phytoboomer') return text.copy.altPhytoboomer;
   if (id === 'phytovite') return text.copy.altPhytovite;
+  if (id === 'phytofresh') return text.copy.altPhytofresh;
   return name;
 }
 
@@ -53,6 +54,7 @@ function productShort(product: Product): string {
   if (product.id === 'phytopower') return text.copy.phytopowerShort;
   if (product.id === 'phytoboomer') return text.copy.phytoboomerShort;
   if (product.id === 'phytovite') return text.copy.phytoviteShort;
+  if (product.id === 'phytofresh') return text.copy.phytofreshShort;
   return product.shortDescription;
 }
 
@@ -61,6 +63,7 @@ function productLong(product: Product): string {
   if (product.id === 'phytopower') return text.copy.phytopowerLong;
   if (product.id === 'phytoboomer') return text.copy.phytoboomerLong;
   if (product.id === 'phytovite') return text.copy.phytoviteLong;
+  if (product.id === 'phytofresh') return text.copy.phytofreshLong;
   return product.description;
 }
 
@@ -74,8 +77,15 @@ function image(product: Product, sizes: string, priority = false): string {
   const fetchPriority = priority ? ' fetchpriority="high"' : '';
   const poster = product.id === 'phytoboomer';
   const shoes = product.id === 'phytovite';
-  if (product.id === 'phytopower' || shoes || poster) {
-    const klass = poster ? 'photo photo-poster' : shoes ? 'photo photo-shoes' : 'photo';
+  const briefs = product.id === 'phytofresh';
+  if (product.id === 'phytopower' || briefs || shoes || poster) {
+    const klass = poster
+      ? 'photo photo-poster'
+      : shoes
+        ? 'photo photo-shoes'
+        : briefs
+          ? 'photo photo-briefs'
+          : 'photo';
     const height = poster ? 682 : shoes ? 775 : 1024;
     return `<picture>
       <source type="image/webp" srcset="/images/${product.id}-320.webp 320w, /images/${product.id}-640.webp 640w, /images/${product.id}-1024.webp 1024w" sizes="${sizes}" />
@@ -156,10 +166,11 @@ function giftMarkup(lines: DisplayLine[]): string {
 
 function offerLine(line: DisplayLine, asItem = false): string {
   if (line.freeQuantity < 1) return '';
-  const text = messages().cart.freeLollipop(
-    line.freeQuantity,
-    formatPrice(line.freeQuantity * line.product.priceCents),
-  );
+  const amount = formatPrice(line.freeQuantity * line.product.priceCents);
+  const text =
+    line.product.id === 'phytopower'
+      ? messages().cart.freeLollipop(line.freeQuantity, amount)
+      : messages().cart.freeProduct(line.freeQuantity, line.product.name, amount);
   if (asItem) return `<li class="deal"><span>${text}</span></li>`;
   return `<p class="deal">${text}</p>`;
 }
@@ -184,7 +195,11 @@ function promoBanner(product: Product): string {
     return `<p class="bf-banner">${escapeHtml(text.promo.badge)} <span>${escapeHtml(detail)}</span></p>`;
   }
   if (promo.buy < 1 || promo.free < 1) return '';
-  return `<p class="bf-banner">${escapeHtml(text.promo.badge)} <span>${escapeHtml(text.promo.buyGet(promo.buy, promo.free))}</span></p>`;
+  const deal =
+    product.id === 'phytopower'
+      ? text.promo.buyGet(promo.buy, promo.free)
+      : text.promo.buyGetItem(promo.buy, promo.free);
+  return `<p class="bf-banner">${escapeHtml(text.promo.badge)} <span>${escapeHtml(deal)}</span></p>`;
 }
 
 function priceHtml(product: Product, large = false): string {
@@ -219,6 +234,7 @@ function homePage(catalog: Product[]): string {
 
   const featured = catalog[0];
   const shoes = catalog.find((product) => product.id === 'phytovite');
+  const briefs = catalog.find((product) => product.id === 'phytofresh');
   const heroVisual = featured
     ? `<div class="hero-panel media">${image(featured, '(min-width: 760px) 420px, 92vw', true)}${promoRibbon(featured)}</div>`
     : '';
@@ -233,6 +249,7 @@ function homePage(catalog: Product[]): string {
         messages().hero.lede(
           formatPrice(featured?.priceCents ?? 0),
           formatPrice(saleUnitCents(shoes?.priceCents ?? 0, shoes?.promo)),
+          formatPrice(briefs?.priceCents ?? 0),
         ),
       )}</p>
       <a class="button" href="#catalogue">${escapeHtml(messages().hero.cta)}</a>
@@ -338,7 +355,7 @@ function cartPage(
             <button type="button" data-action="inc" data-product-id="${escapeHtml(line.product.id)}" aria-label="${escapeHtml(text.cart.increase)}">+</button>
           </div>
           ${offerLine(line)}
-          ${line.missingForFree === 1 ? `<p class="nudge">${escapeHtml(text.promo.addOneFree)}</p>` : ''}
+          ${line.missingForFree === 1 ? `<p class="nudge">${escapeHtml(line.product.id === 'phytopower' ? text.promo.addOneFree : text.promo.addOneFreeItem)}</p>` : ''}
         </div>
         <div class="cart-side">
           <p class="price">${formatPrice(line.lineCents)}</p>

@@ -11,8 +11,8 @@ export const fr: Messages = {
   footer: 'PhytoShop. Sans Payment Link Stripe, la commande reste simulée.',
   hero: {
     title: 'Le goût de la force',
-    lede: (lollipop, shoes) =>
-      `Phytopower à ${lollipop}, Phytoboomer pour les grands-parents, et les Phytovite à ${shoes} : elles vont plus vite que l’ombre.`,
+    lede: (lollipop, shoes, briefs) =>
+      `Phytopower à ${lollipop}, Phytoboomer pour les grands-parents, les Phytovite à ${shoes}, et Phytofresh à ${briefs} : il garde la fraîcheur, même dans le feu de l’action.`,
     cta: 'Voir le catalogue',
   },
   catalog: {
@@ -44,13 +44,20 @@ export const fr: Messages = {
       'Affiche Phytoboomer : robot humanoïde blanc et bleu qui aide une dame âgée, avec des scènes de déplacement, de repas et d’aide à la toilette',
     altPhytovite:
       'Paire de baskets Phytovite blanches et bleues, éclair jaune fluo sur le côté et grandes ailes bleues et blanches, sur fond gris clair',
+    phytofreshShort: 'Garde la fraîcheur, même dans le feu de l’action',
+    phytofreshLong:
+      'Phytofresh est un caleçon boxer anti-transpirant, bleu et jaune fluo, avec PHYTOFRESH écrit sur la ceinture. Son slogan : « Garde la fraîcheur, même dans le feu de l’action ». Il reste sec quand l’effort monte. Vendu à l’unité.',
+    altPhytofresh:
+      'Caleçon boxer Phytofresh bleu et jaune fluo, PHYTOFRESH en jaune fluo sur la ceinture, sur fond blanc',
   },
   promo: {
     badge: 'BLACK FRIDAY',
     buyGet: (buy, free) => `${buy} achetées, ${free} offerte${free > 1 ? 's' : ''}`,
+    buyGetItem: (buy, free) => `${buy} achetés, ${free} offert${free > 1 ? 's' : ''}`,
     percentGift: (percent) => `−${percent} % · un slip de vieux offert`,
     percentOnly: (percent) => `−${percent} %`,
     addOneFree: 'Ajoutez-en 1, elle est offerte.',
+    addOneFreeItem: 'Ajoutez-en 1, il est offert.',
   },
   cart: {
     title: 'Votre panier',
@@ -66,6 +73,8 @@ export const fr: Messages = {
     percentDeal: (percent, amount) => `−${percent} % − ${amount}`,
     freeLollipop: (count, amount) =>
       count > 1 ? `${count} sucettes offertes − ${amount}` : `1 sucette offerte − ${amount}`,
+    freeProduct: (count, name, amount) =>
+      count > 1 ? `${count} ${name} offerts − ${amount}` : `1 ${name} offert − ${amount}`,
     gift: (count, amount) => `×${count} Slip de vieux offert — ${amount}`,
     codeTitle: 'Code promo',
     codeLabel: 'Code promo',

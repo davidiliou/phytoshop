@@ -88,6 +88,25 @@ describe('panier', () => {
     expect(cartCount(trois)).toBe(3);
   });
 
+  it('offre 1 Phytofresh toutes les 3, et le signale à 2', () => {
+    const briefs = products.find((product) => product.id === 'phytofresh');
+    expect(briefs?.priceCents).toBe(899);
+    expect(briefs?.promo).toEqual({ label: 'BLACK FRIDAY', buy: 2, free: 1 });
+    expect(formatPrice(899).replace(/\s/g, ' ')).toBe('8,99 €');
+    expect(payableCents(3, 899, briefs?.promo)).toBe(1798);
+    expect(payableCents(6, 899, briefs?.promo)).toBe(3596);
+    expect(formatPrice(1798).replace(/\s/g, ' ')).toBe('17,98 €');
+    expect(formatPrice(3596).replace(/\s/g, ' ')).toBe('35,96 €');
+    expect(freeQuantity(3, briefs?.promo)).toBe(1);
+    expect(freeQuantity(6, briefs?.promo)).toBe(2);
+    expect(missingForFreeGift(2, briefs?.promo)).toBe(1);
+    expect(missingForFreeGift(3, briefs?.promo)).toBe(0);
+    const three = setQuantity(emptyCart(), 'phytofresh', 3);
+    expect(cartTotalCents(three, products)).toBe(1798);
+    const six = setQuantity(emptyCart(), 'phytofresh', 6);
+    expect(cartTotalCents(six, products)).toBe(3596);
+  });
+
   it('solde les Phytovite de 99,99 € à 79,99 €, sans cadeau', () => {
     const shoes = products.find((product) => product.id === 'phytovite');
     expect(shoes?.priceCents).toBe(9999);

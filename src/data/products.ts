@@ -3,7 +3,7 @@ import type { Product } from '../types';
 /**
  * Catalogue PhytoShop — le fichier à modifier en premier.
  *
- * Trois produits pour l’instant. Pour en ajouter un autre, copiez un bloc
+ * Quatre produits pour l’instant. Pour en ajouter un autre, copiez un bloc
  * dans le tableau et changez l’id, le nom, le prix et l’image.
  *
  * - `priceCents` : prix en centimes (20 = 0,20 €, 49999 = 499,99 €).
@@ -15,6 +15,7 @@ import type { Product } from '../types';
  * - `promo` : offre. `null` pour la couper.
  *   Sucette : `{ label, buy: 4, free: 1 }`. Robot : `{ label, percentOff: 20, giftName }`.
  *   Phytovite : `{ label, percentOff: 20 }` (sans cadeau).
+ *   Phytofresh : `{ label, buy: 2, free: 1 }`.
  */
 export const products: Product[] = [
   {
@@ -49,6 +50,17 @@ export const products: Product[] = [
     image: '/images/phytovite.jpg',
     stripePaymentLink: '',
     promo: { label: 'BLACK FRIDAY', percentOff: 20 },
+  },
+  {
+    id: 'phytofresh',
+    name: 'Phytofresh',
+    shortDescription: 'Garde la fraîcheur, même dans le feu de l’action',
+    description:
+      'Phytofresh est un caleçon boxer anti-transpirant, bleu et jaune fluo, avec PHYTOFRESH écrit sur la ceinture. Son slogan : « Garde la fraîcheur, même dans le feu de l’action ». Il reste sec quand l’effort monte. Vendu à l’unité, 8,99 €.',
+    priceCents: 899,
+    image: '/images/phytofresh.png',
+    stripePaymentLink: '',
+    promo: { label: 'BLACK FRIDAY', buy: 2, free: 1 },
   },
 ];
 
