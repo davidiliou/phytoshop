@@ -16,8 +16,15 @@ saveCart(cart);
 
 let flash: string | null = null;
 let draft: CheckoutDraft = { name: '', email: '', errors: {} };
+let viewGeneration = 0;
+let lollipopView: { dispose: () => void } | null = null;
 
 function draw(scrollToTop: boolean): void {
+  viewGeneration += 1;
+  const generation = viewGeneration;
+  lollipopView?.dispose();
+  lollipopView = null;
+
   const route = parseRoute(window.location.pathname);
   document.title = pageTitle(route, products);
   root!.innerHTML = renderPage({
@@ -30,6 +37,18 @@ function draw(scrollToTop: boolean): void {
   });
   flash = null;
   if (scrollToTop) window.scrollTo(0, 0);
+  if (!root!.querySelector('[data-lollipop]')) return;
+
+  void import('./lollipop').then(({ mountLollipops, webglAvailable }) => {
+    if (generation !== viewGeneration || !webglAvailable()) return;
+    return mountLollipops(root!).then((view) => {
+      if (generation !== viewGeneration) {
+        view.dispose();
+        return;
+      }
+      lollipopView = view;
+    });
+  });
 }
 
 function go(pathname: string): void {

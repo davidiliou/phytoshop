@@ -46,10 +46,11 @@ Le site se recharge quand vous enregistrez un fichier.
 .devcontainer/devcontainer.json   Codespaces : Node 22, npm install, port 5173
 render.yaml                       Déploiement Render (site statique, nom phytoshop)
 index.html                        Page unique
-public/images/                    Illustration de la sucette (à remplacer)
+public/images/                    Image fixe de Phytopower (cartes et panier)
 src/data/products.ts              Le catalogue : nom, prix, image, lien Stripe
 src/cart.ts                       Calculs du panier (testés, en centimes)
 src/checkout.ts                   Liens Stripe et commande simulée
+src/lollipop.ts                   Sucette 3D (three.js, chargé à la demande)
 src/ui.ts                         HTML des pages
 src/main.ts                       Clics, panier, navigation
 src/style.css                     Apparence
@@ -63,7 +64,7 @@ Ouvrez `src/data/products.ts`. Il n’y a **qu’une sucette** pour l’instant.
 
 - `name`, `shortDescription`, `description` : textes affichés.
 - `priceCents` : prix en **centimes**. `20` = 0,20 €. On évite les nombres à virgule, qui arrondissent mal (0,20 × 3 n’est pas toujours 0,60 en JavaScript).
-- `image` : chemin sous `public/`. Exemple : mettez `photo.jpg` dans `public/images/`, puis `image: '/images/photo.jpg'`.
+- `image` : chemin sous `public/`. Exemple : mettez `photo.jpg` dans `public/images/`, puis `image: '/images/photo.jpg'`. Pour Phytopower, cette image est la vignette (carte, panier, et repli sans WebGL). Le hero et la fiche affichent un modèle 3D, chargé seulement sur ces vues.
 - `id` : identifiant stable, sans espace (`phytopower`). L’adresse de la fiche est `/produit/` + cet id.
 
 ## Liens Stripe (mode test)

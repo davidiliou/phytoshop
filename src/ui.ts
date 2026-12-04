@@ -22,7 +22,16 @@ function image(product: Product): string {
   if (!product.image) {
     return `<div class="photo photo-empty">Image à remplacer</div>`;
   }
-  return `<img class="photo" src="${escapeHtml(product.image)}" alt="${escapeHtml(`Illustration : ${product.name}`)}" />`;
+  return `<img class="photo" src="${escapeHtml(product.image)}" alt="${escapeHtml(product.name)}" />`;
+}
+
+/** Hero et fiche de Phytopower : modèle 3D, avec l’image du catalogue en repli. */
+function lollipopStage(product: Product, interactive: boolean): string {
+  const hint = interactive ? `<p class="lollipop-hint">Glissez pour faire tourner</p>` : '';
+  return `<div class="lollipop-stage" data-lollipop data-interactive="${interactive ? 'true' : 'false'}" ${interactive ? 'tabindex="0"' : ''} aria-label="${escapeHtml(interactive ? 'Phytopower, sucette bleue. Glissez pour faire tourner.' : 'Phytopower, sucette bleue')}">
+    <img class="lollipop-fallback" src="${escapeHtml(product.image)}" alt="" />
+    ${hint}
+  </div>`;
 }
 
 function layout(options: {
@@ -79,9 +88,12 @@ function homePage(catalog: Product[]): string {
     .join('');
 
   const featured = catalog[0];
-  const heroVisual = featured
-    ? `<div class="hero-panel" aria-hidden="true"><img src="${escapeHtml(featured.image)}" alt="" /></div>`
-    : '';
+  const heroVisual =
+    featured?.id === 'phytopower'
+      ? `<div class="hero-panel">${lollipopStage(featured, false)}</div>`
+      : featured
+        ? `<div class="hero-panel">${image(featured)}</div>`
+        : '';
   const gridClass = catalog.length === 1 ? 'grid grid-single' : 'grid';
 
   return `<section class="hero">
@@ -103,9 +115,10 @@ function productPage(product: Product): string {
   const stripe = isConfiguredStripeLink(product.stripePaymentLink)
     ? `<a class="button button-ghost" href="${escapeHtml(product.stripePaymentLink.trim())}" target="_blank" rel="noopener noreferrer">Payer sur Stripe (test)</a>`
     : '';
+  const visual = product.id === 'phytopower' ? lollipopStage(product, true) : image(product);
   return `<article class="detail">
     <a class="back" href="/" data-nav>← Retour au catalogue</a>
-    ${image(product)}
+    ${visual}
     <div>
       <h1>${escapeHtml(product.name)}</h1>
       <p class="price price-lg">${formatPrice(product.priceCents)}</p>

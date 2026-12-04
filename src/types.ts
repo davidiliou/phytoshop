@@ -6,7 +6,7 @@ export interface Product {
   description: string;
   /** Prix en centimes d'euro. 20 signifie 0,20 €. */
   priceCents: number;
-  /** Chemin de l'image, par exemple `/images/sucette-bleue.svg`. */
+  /** Chemin de l'image, par exemple `/images/phytopower.png`. */
   image: string;
   /**
    * Payment Link Stripe en mode test (https://buy.stripe.com/test_…).

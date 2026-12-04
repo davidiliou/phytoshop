@@ -8,7 +8,9 @@ import type { Product } from '../types';
  * le prix et l’image.
  *
  * - `priceCents` : prix en centimes (20 = 0,20 €).
- * - `image` : fichier dans `public/` (ex. `/images/sucette-bleue.svg`).
+ * - `image` : fichier dans `public/` (ex. `/images/phytopower.png`).
+ *   Pour Phytopower, cette image sert aux vignettes, au panier et au repli
+ *   si la 3D ne peut pas s’afficher. Le hero et la fiche chargent three.js.
  * - `stripePaymentLink` : laissez `''` pour la commande simulée,
  *   ou collez un Payment Link Stripe de test.
  */
@@ -20,7 +22,7 @@ export const products: Product[] = [
     description:
       'Phytopower est une sucette bleue, ronde, montée sur un bâton. Son slogan : « Le goût de la force ». On la garde pour une pause courte : son goût sucré permet de reprendre de l’énergie. Vendue à l’unité, 0,20 €.',
     priceCents: 20,
-    image: '/images/sucette-bleue.svg',
+    image: '/images/phytopower.png',
     stripePaymentLink: '',
   },
 ];
